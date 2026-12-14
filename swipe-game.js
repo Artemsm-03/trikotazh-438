@@ -230,7 +230,10 @@
       imgEl.alt = item.text;
     }
     if (txtEl) txtEl.textContent = item.text;
-    if (hintEl) hintEl.textContent = `Подсказка ОТК: ${item.hint}`;
+    if (hintEl) {
+      hintEl.textContent = `Вердикт ОТК: ${item.hint}`;
+      hintEl.hidden = true;
+    }
     if (fbEl) fbEl.hidden = true;
 
     locked = false;
@@ -264,6 +267,8 @@
     }
 
     const fbEl = el("swipeFeedbackBar");
+    const hintEl = el("swipeCardHint");
+    if (hintEl) hintEl.hidden = false;
     if (fbEl) {
       fbEl.hidden = false;
       fbEl.className = "swipe-feedback-bar " + (isRight ? "is-ok" : "is-err");
