@@ -1126,6 +1126,17 @@
         </div>
       </div>
 
+      <!-- Прогресс-бар дистанции 0–1000 м -->
+      <div class="runner3d-progress-wrap" aria-label="Прогресс дистанции до выхода">
+        <div class="runner3d-progress-head">
+          <span id="runnerProgressLabel">До выхода: 0 / 1000 м</span>
+          <span class="runner3d-progress-goal">🚪 Финиш: 1000 м</span>
+        </div>
+        <div class="runner3d-progress-track">
+          <div class="runner3d-progress-fill" id="runnerProgressFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
       <div class="runner3d-viewport-wrap">
         <div id="runner3dCanvasHost" class="runner3d-canvas-host"></div>
 
@@ -1415,6 +1426,44 @@
     <span class="float-timer-dot" aria-hidden="true"></span>
     <span class="float-timer-label">ОТК</span>
     <span class="float-timer-digits" id="questFloatTimerDigits">45:00</span>
+  </div>
+
+  <!-- Вспышка при финише 1000 м -->
+  <div class="runner-flash-overlay" id="runnerFlashOverlay" hidden aria-hidden="true"></div>
+
+  <!-- Полноэкранный видео-финал на 1000 м + карточка победы -->
+  <div class="runner-final-modal" id="modalRunnerFinal" hidden role="dialog" aria-modal="true" aria-label="Финал забега 1000 метров">
+    <div class="runner-final-shell">
+      <div class="runner-otk-call-frame" id="runnerFinalVideoStage">
+        <div class="runner-otk-call-bar">
+          <span>📹 ЭКСТРЕННЫЙ ВИДЕОЗВОНОК · КАМЕРА ОТК · 1000 М</span>
+          <span class="ta-live-rec">● REC</span>
+        </div>
+        <div class="runner-final-video-box">
+          <video id="runnerFinalVideoEl" src="tatyana_final.mp4" preload="auto" playsinline></video>
+          <div class="runner-final-unmute-cover" id="runnerFinalUnmuteCover" hidden>
+            <button type="button" class="runner3d-action" id="btnRunnerFinalPlaySound">🔊 Включить звук / Смотреть</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="runner-victory-card" id="runnerFinalVictoryCard" hidden>
+        <div class="eyelet-hole" aria-hidden="true"></div>
+        <span class="garment-tag-pill">Финиш 1000 / 1000 м · Проверка на выносливость</span>
+        <h2 class="runner-victory-title">ЭТАП ПРОЙДЕН (НО ЭТО НЕ ТОЧНО)</h2>
+        <p class="runner-victory-desc">
+          От Татьяны Артуровны не убежать, но проверку на выносливость ты прошёл! Держи ключ для продолжения операции:
+        </p>
+        <div class="runner-victory-code-box">
+          <strong>[КОД: КОКЕТКА-1000]</strong>
+        </div>
+        <div class="runner-victory-actions">
+          <button type="button" class="primary-action" id="btnRunnerFinalNext">Перейти дальше</button>
+          <button type="button" class="secondary-action" id="btnRunnerFinalRewatch">Пересмотреть видео</button>
+          <button type="button" class="reset-btn" id="btnRunnerFinalRestart">Пробежать заново</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="vendor/three.min.js"></script>

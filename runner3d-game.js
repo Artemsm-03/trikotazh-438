@@ -28,12 +28,16 @@
   ];
 
   const LANES = [-2.35, 0, 2.35];
+  const FINISH_DISTANCE = 1000;
+  const SAFE_STRAIGHT_DISTANCE = 950;
+  const DOOR_APPEAR_DISTANCE = 960;
 
   const rState = {
     initialized: false,
     active: false,
     running: false,
     crashed: false,
+    finished: false,
     cameraMode: "fp", // "fp" (1st person default) | "tp" (3rd person 3D Stepa)
     lane: 1,
     playerX: 0,
@@ -70,6 +74,7 @@
   let fpLeftArm = null;
   let fpRightArm = null;
   let chaserBannerGroup = null;
+  let finishDoorGroup = null;
   let floorTapeTex = null;
 
   const entities = []; // active obstacles & collectibles
@@ -553,6 +558,10 @@
       chaserBannerGroup = new THREE.Group();
       scene.add(chaserBannerGroup);
 
+      finishDoorGroup = buildFinishDoor3D();
+      finishDoorGroup.visible = false;
+      scene.add(finishDoorGroup);
+
       window.addEventListener("resize", handleResize);
       return true;
     } catch (err) {
@@ -570,6 +579,66 @@
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+  }
+
+  function buildFinishDoor3D() {
+    const door = new THREE.Group();
+
+    // Glowing emerald portal frame across the center of the corridor
+    const frameMat = new THREE.MeshStandardMaterial({
+      color: 0x136a4e,
+      emissive: 0x0c4d38,
+      emissiveIntensity: 0.55,
+      roughness: 0.35
+    });
+    const postGeo = new THREE.BoxGeometry(0.48, 5.2, 0.48);
+    const leftPost = new THREE.Mesh(postGeo, frameMat);
+    leftPost.position.set(-2.1, 2.6, 0);
+    const rightPost = new THREE.Mesh(postGeo, frameMat);
+    rightPost.position.set(2.1, 2.6, 0);
+    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.55, 0.55), frameMat);
+    topBeam.position.set(0, 5.2, 0);
+
+    // Glowing green doorway threshold inside
+    const innerPortal = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.75, 4.9),
+      new THREE.MeshBasicMaterial({
+        color: 0x22c55e,
+        transparent: true,
+        opacity: 0.42,
+        side: THREE.DoubleSide
+      })
+    );
+    innerPortal.position.set(0, 2.45, 0);
+
+    // Big bright sign above the door: "ВЫХОД / СВОБОДА"
+    const signCanvas = document.createElement("canvas");
+    signCanvas.width = 512;
+    signCanvas.height = 128;
+    const sCtx = signCanvas.getContext("2d");
+    sCtx.fillStyle = "#0c4d38";
+    sCtx.fillRect(0, 0, 512, 128);
+    sCtx.strokeStyle = "#f0c239";
+    sCtx.lineWidth = 8;
+    sCtx.strokeRect(8, 8, 496, 112);
+    sCtx.fillStyle = "#faf9f5";
+    sCtx.font = "900 42px sans-serif";
+    sCtx.textAlign = "center";
+    sCtx.textBaseline = "middle";
+    sCtx.fillText("ВЫХОД / СВОБОДА", 256, 66);
+
+    const signTex = new THREE.CanvasTexture(signCanvas);
+    const signMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 1.1),
+      new THREE.MeshBasicMaterial({ map: signTex })
+    );
+    signMesh.position.set(0, 6.1, 0.15);
+
+    const glowLight = new THREE.PointLight(0x22c55e, 1.8, 18);
+    glowLight.position.set(0, 3.2, 2.2);
+
+    door.add(leftPost, rightPost, topBeam, innerPortal, signMesh, glowLight);
+    return door;
   }
 
   function clearEntities() {
@@ -616,6 +685,7 @@
     clearEntities();
     rState.running = true;
     rState.crashed = false;
+    rState.finished = false;
     rState.lane = 1;
     rState.playerX = LANES[1];
     rState.playerY = 0;
@@ -632,6 +702,19 @@
     rState.revivedUsed = false;
     rState.invulnTimer = 0.8;
     rState.spawnTimer = 0.35;
+
+    if (finishDoorGroup) finishDoorGroup.visible = false;
+    const finalModal = document.getElementById("modalRunnerFinal");
+    const finalVid = document.getElementById("runnerFinalVideoEl");
+    if (finalModal) finalModal.hidden = true;
+    if (finalVid) {
+      try {
+        finalVid.pause();
+        finalVid.currentTime = 0;
+      } catch (_) {}
+      finalVid.controls = false;
+      if (finalVid.networkState === 0) finalVid.load();
+    }
 
     document.getElementById("runner3dStartOverlay").hidden = true;
     document.getElementById("runner3dCrashOverlay").hidden = true;
@@ -697,9 +780,17 @@
   function updateHudUI() {
     const scoreInt = Math.floor(rState.score);
     if (scoreInt > rState.bestScore) rState.bestScore = scoreInt;
+    const distClamped = Math.min(FINISH_DISTANCE, Math.floor(rState.distance));
     const el = (id) => document.getElementById(id);
     if (el("runnerScorePill")) el("runnerScorePill").textContent = `Очки: ${scoreInt}`;
-    if (el("runnerDistPill")) el("runnerDistPill").textContent = `${Math.floor(rState.distance)} м`;
+    if (el("runnerDistPill")) el("runnerDistPill").textContent = `${distClamped} м`;
+    if (el("runnerProgressLabel")) {
+      el("runnerProgressLabel").textContent = `До выхода: ${distClamped} / ${FINISH_DISTANCE} м`;
+    }
+    if (el("runnerProgressFill")) {
+      const pct = Math.min(100, (Math.min(FINISH_DISTANCE, rState.distance) / FINISH_DISTANCE) * 100);
+      el("runnerProgressFill").style.width = `${pct.toFixed(1)}%`;
+    }
     if (el("runnerScissorsCount")) el("runnerScissorsCount").textContent = String(rState.scissorsCount);
     if (el("runnerNeedlesCount")) el("runnerNeedlesCount").textContent = String(rState.needleCount);
     if (el("runnerButtonsCount")) el("runnerButtonsCount").textContent = String(rState.buttonCount);
@@ -709,6 +800,52 @@
     if (camBtn) {
       camBtn.textContent =
         rState.cameraMode === "fp" ? "Камера: 1-е лицо (V)" : "Камера: 3D-Степа (V)";
+    }
+  }
+
+  function playFinalVideo() {
+    const vid = document.getElementById("runnerFinalVideoEl");
+    const unmuteCover = document.getElementById("runnerFinalUnmuteCover");
+    if (!vid) return;
+    if (unmuteCover) unmuteCover.hidden = true;
+    vid.controls = false;
+    vid.muted = false;
+    try {
+      vid.currentTime = 0;
+    } catch (_) {}
+    const p = vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (unmuteCover) unmuteCover.hidden = false;
+      });
+    }
+  }
+
+  function triggerFinishFinale() {
+    rState.distance = FINISH_DISTANCE;
+    rState.finished = true;
+    rState.running = false;
+    updateHudUI();
+    playSfx("scissors");
+
+    const flash = document.getElementById("runnerFlashOverlay");
+    const modal = document.getElementById("modalRunnerFinal");
+    const vidStage = document.getElementById("runnerFinalVideoStage");
+    const victoryCard = document.getElementById("runnerFinalVictoryCard");
+
+    function openVideoModal() {
+      if (flash) flash.hidden = true;
+      if (vidStage) vidStage.hidden = false;
+      if (victoryCard) victoryCard.hidden = true;
+      if (modal) modal.hidden = false;
+      playFinalVideo();
+    }
+
+    if (flash) {
+      flash.hidden = false;
+      setTimeout(openVideoModal, 200);
+    } else {
+      openVideoModal();
     }
   }
 
@@ -784,6 +921,28 @@
     rState.score += moveZ * 0.9;
     if (rState.invulnTimer > 0) rState.invulnTimer = Math.max(0, rState.invulnTimer - dt);
 
+    // Safe finish straight at 955m+ so player reaches the door cleanly
+    if (rState.distance >= SAFE_STRAIGHT_DISTANCE + 5) {
+      rState.invulnTimer = Math.max(rState.invulnTimer, 0.25);
+    }
+
+    // Approach 3D exit door on 960–1000m
+    if (finishDoorGroup) {
+      if (rState.distance >= DOOR_APPEAR_DISTANCE) {
+        finishDoorGroup.visible = true;
+        const remainRatio = Math.max(0, (FINISH_DISTANCE - rState.distance) / (FINISH_DISTANCE - DOOR_APPEAR_DISTANCE));
+        finishDoorGroup.position.set(0, 0, -remainRatio * 68);
+      } else {
+        finishDoorGroup.visible = false;
+      }
+    }
+
+    // Trigger 1000m finish finale
+    if (rState.distance >= FINISH_DISTANCE && !rState.finished) {
+      triggerFinishFinale();
+      return;
+    }
+
     // Award +5 cm per 100 points to shared Tailor Measuring Tape
     const blocks = Math.floor(rState.score / 100);
     if (blocks > rState.cmAwardedBlocks) {
@@ -826,11 +985,13 @@
       }
     });
 
-    // Spawn waves
-    rState.spawnTimer -= dt;
-    if (rState.spawnTimer <= 0) {
-      spawnWave();
-      rState.spawnTimer = Math.max(0.65, 1.35 - (rState.speed - 15) * 0.045);
+    // Spawn waves only before 950m safe straight
+    if (rState.distance < SAFE_STRAIGHT_DISTANCE) {
+      rState.spawnTimer -= dt;
+      if (rState.spawnTimer <= 0) {
+        spawnWave();
+        rState.spawnTimer = Math.max(0.65, 1.35 - (rState.speed - 15) * 0.045);
+      }
     }
 
     // Update entities & collision detection
@@ -943,6 +1104,61 @@
     document.getElementById("btnRunnerCamera").addEventListener("click", () => {
       setCameraMode(rState.cameraMode === "fp" ? "tp" : "fp");
     });
+
+    const finalVid = document.getElementById("runnerFinalVideoEl");
+    const vidStage = document.getElementById("runnerFinalVideoStage");
+    const victoryCard = document.getElementById("runnerFinalVictoryCard");
+    const finalModal = document.getElementById("modalRunnerFinal");
+
+    if (finalVid) {
+      finalVid.addEventListener("ended", () => {
+        if (vidStage) vidStage.hidden = true;
+        if (victoryCard) victoryCard.hidden = false;
+        if (window.QUEST_BRIDGE && typeof window.QUEST_BRIDGE.confetti === "function") {
+          window.QUEST_BRIDGE.confetti(45);
+        }
+        if (window.QUEST_BRIDGE && typeof window.QUEST_BRIDGE.timurSay === "function") {
+          window.QUEST_BRIDGE.timurSay("1000 м! Код КОКЕТКА-1000 получен!", 4000);
+        }
+      });
+    }
+
+    const playSoundBtn = document.getElementById("btnRunnerFinalPlaySound");
+    if (playSoundBtn) {
+      playSoundBtn.addEventListener("click", playFinalVideo);
+    }
+
+    const rewatchBtn = document.getElementById("btnRunnerFinalRewatch");
+    if (rewatchBtn) {
+      rewatchBtn.addEventListener("click", () => {
+        if (victoryCard) victoryCard.hidden = true;
+        if (vidStage) vidStage.hidden = false;
+        playFinalVideo();
+      });
+    }
+
+    const finalRestartBtn = document.getElementById("btnRunnerFinalRestart");
+    if (finalRestartBtn) {
+      finalRestartBtn.addEventListener("click", () => {
+        if (finalModal) finalModal.hidden = true;
+        startRun();
+      });
+    }
+
+    const finalNextBtn = document.getElementById("btnRunnerFinalNext");
+    if (finalNextBtn) {
+      finalNextBtn.addEventListener("click", () => {
+        if (finalModal) finalModal.hidden = true;
+        if (finalVid) {
+          try {
+            finalVid.pause();
+          } catch (_) {}
+        }
+        if (window.QUEST_BRIDGE && typeof window.QUEST_BRIDGE.switchGame === "function") {
+          window.QUEST_BRIDGE.switchGame("ta_audit", true);
+        }
+      });
+    }
 
     document.querySelectorAll("[data-runner-cam]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1079,6 +1295,14 @@
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
       }
+      const finalVid = document.getElementById("runnerFinalVideoEl");
+      const finalModal = document.getElementById("modalRunnerFinal");
+      if (finalVid && !finalVid.paused) {
+        try {
+          finalVid.pause();
+        } catch (_) {}
+      }
+      if (finalModal) finalModal.hidden = true;
     }
   };
 })();
