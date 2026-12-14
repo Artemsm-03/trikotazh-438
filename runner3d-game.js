@@ -38,6 +38,7 @@
     running: false,
     crashed: false,
     finished: false,
+    pausedByModal: false,
     cameraMode: "fp", // "fp" (1st person default) | "tp" (3rd person 3D Stepa)
     lane: 1,
     playerX: 0,
@@ -1291,6 +1292,7 @@
     },
     onLeave() {
       rState.active = false;
+      rState.pausedByModal = false;
       if (animFrameId) {
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
@@ -1303,6 +1305,20 @@
         } catch (_) {}
       }
       if (finalModal) finalModal.hidden = true;
+    },
+    pauseForModal() {
+      if (rState.active && rState.running && !rState.crashed && !rState.finished) {
+        rState.running = false;
+        rState.pausedByModal = true;
+      }
+    },
+    resumeFromModal() {
+      if (rState.active && rState.pausedByModal && !rState.crashed && !rState.finished) {
+        rState.pausedByModal = false;
+        rState.running = true;
+      } else {
+        rState.pausedByModal = false;
+      }
     }
   };
 })();

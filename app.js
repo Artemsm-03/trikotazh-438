@@ -73,7 +73,8 @@
     koketkaCurrentOptions: [],
     koketkaOptionsStepKey: -1,
     koketkaSolvedGlobal: {},
-    taAuditSolved: false
+    taAuditSolved: false,
+    zavodtsovSolved: false
   };
 
   function loadState() {
@@ -105,6 +106,7 @@
       if (saved.giftsOpened && typeof saved.giftsOpened === "object") state.giftsOpened = saved.giftsOpened;
       if (typeof saved.diplomaShownOnce === "boolean") state.diplomaShownOnce = saved.diplomaShownOnce;
       if (typeof saved.taAuditSolved === "boolean") state.taAuditSolved = saved.taAuditSolved;
+      if (typeof saved.zavodtsovSolved === "boolean") state.zavodtsovSolved = saved.zavodtsovSolved;
       if (saved.namesVersion !== 3) saveState();
     } catch (_) {}
   }
@@ -130,7 +132,8 @@
           careSolved: state.careSolved,
           giftsOpened: state.giftsOpened,
           diplomaShownOnce: state.diplomaShownOnce,
-          taAuditSolved: state.taAuditSolved
+          taAuditSolved: state.taAuditSolved,
+          zavodtsovSolved: state.zavodtsovSolved
         })
       );
     } catch (_) {}
@@ -2979,6 +2982,7 @@
       state.giftsOpened = {};
       state.diplomaShownOnce = false;
       state.taAuditSolved = false;
+      state.zavodtsovSolved = false;
       state.wordRevealed = false;
       saveState();
       renderMeasuringTape();
@@ -3277,8 +3281,122 @@
     const questFloatTimerDigits = document.getElementById("questFloatTimerDigits");
 
     const TIMER_STORAGE_KEY = "trikotazh_quest_timer_start_v1";
+    const ZAVODTSOV_SHOWN_KEY = "zavodtsov_event_shown";
     const QUEST_TOTAL_SECONDS = 45 * 60;
     let timerStartMs = Date.now();
+
+    const modalOtkZavodtsov = document.getElementById("modalOtkZavodtsov");
+    const otkZavQuestionStep = document.getElementById("otkZavQuestionStep");
+    const otkZavSuccessStep = document.getElementById("otkZavSuccessStep");
+    const otkZavWarn = document.getElementById("otkZavWarn");
+    let pausedCrocForZav = false;
+    let pausedAliasForZav = false;
+
+    function isZavodtsovShown() {
+      try {
+        return sessionStorage.getItem(ZAVODTSOV_SHOWN_KEY) === "true";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function openZavodtsovModal() {
+      if (!modalOtkZavodtsov || !modalOtkZavodtsov.hidden) return;
+      try {
+        sessionStorage.setItem(ZAVODTSOV_SHOWN_KEY, "true");
+      } catch (_) {}
+
+      pausedCrocForZav = !!state.timerRunning;
+      if (pausedCrocForZav) stopTimer(false);
+      pausedAliasForZav = !!state.aliasBlitzRunning;
+      if (pausedAliasForZav) stopAliasBlitzTimer(false);
+      if (window.Runner3DGame && typeof window.Runner3DGame.pauseForModal === "function") {
+        window.Runner3DGame.pauseForModal();
+      }
+
+      if (otkZavQuestionStep) otkZavQuestionStep.hidden = false;
+      if (otkZavSuccessStep) otkZavSuccessStep.hidden = true;
+      if (otkZavWarn) otkZavWarn.hidden = true;
+      document.querySelectorAll("#otkZavOptions .otk-zav-opt").forEach((b) => {
+        b.classList.remove("is-wrong");
+        b.disabled = false;
+      });
+
+      modalOtkZavodtsov.hidden = false;
+      playTone("alarm");
+    }
+
+    function closeZavodtsovModal() {
+      if (modalOtkZavodtsov) modalOtkZavodtsov.hidden = true;
+      if (pausedCrocForZav && state.activeGame === "croc") startTimer();
+      if (pausedAliasForZav && state.activeGame === "alias") startAliasBlitzTimer();
+      pausedCrocForZav = false;
+      pausedAliasForZav = false;
+      if (window.Runner3DGame && typeof window.Runner3DGame.resumeFromModal === "function") {
+        window.Runner3DGame.resumeFromModal();
+      }
+    }
+
+    document.querySelectorAll("#otkZavOptions .otk-zav-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.zavOpt);
+        if (idx === 0) {
+          if (otkZavQuestionStep) otkZavQuestionStep.hidden = true;
+          if (otkZavSuccessStep) otkZavSuccessStep.hidden = false;
+          if (!state.zavodtsovSolved) {
+            state.zavodtsovSolved = true;
+            saveState();
+            addCentimetres(15);
+          }
+          playTone("win");
+          launchAtelierConfetti(42);
+          triggerTimurReaction("Александр Заводцов спасён! +15 см!", 3800);
+        } else {
+          btn.classList.remove("is-wrong");
+          void btn.offsetWidth;
+          btn.classList.add("is-wrong");
+          btn.disabled = true;
+          if (otkZavWarn) otkZavWarn.hidden = false;
+          playTone("buzz");
+        }
+      });
+    });
+
+    const btnCloseOtkZav = document.getElementById("btnCloseOtkZav");
+    if (btnCloseOtkZav) {
+      btnCloseOtkZav.addEventListener("click", () => {
+        playTone("snip");
+        closeZavodtsovModal();
+      });
+    }
+
+    // Manual trigger 1: triple-click on floating OTK badge
+    if (questFloatTimer) {
+      let otkTapCount = 0;
+      let otkTapResetId = null;
+      questFloatTimer.addEventListener("click", () => {
+        otkTapCount += 1;
+        if (otkTapResetId) clearTimeout(otkTapResetId);
+        if (otkTapCount >= 3) {
+          otkTapCount = 0;
+          openZavodtsovModal();
+        } else {
+          otkTapResetId = setTimeout(() => {
+            otkTapCount = 0;
+          }, 850);
+        }
+      });
+    }
+
+    // Manual trigger 2: keyboard shortcut KeyZ
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "KeyZ" || e.ctrlKey || e.altKey || e.metaKey) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (emergencyOverlay && !emergencyOverlay.hidden) return;
+      e.preventDefault();
+      openZavodtsovModal();
+    });
 
     try {
       const savedStart = Number(sessionStorage.getItem(TIMER_STORAGE_KEY));
@@ -3302,12 +3420,17 @@
       if (emergencyBigTimer) emergencyBigTimer.textContent = formatted;
       if (questFloatTimerDigits) questFloatTimerDigits.textContent = formatted;
       if (questFloatTimer) questFloatTimer.classList.toggle("is-urgent", remaining < 300);
+
+      if (remaining <= 300 && emergencyOverlay && emergencyOverlay.hidden && !isZavodtsovShown()) {
+        openZavodtsovModal();
+      }
     }
 
     function resetEmergencyQuestTimer() {
       timerStartMs = Date.now();
       try {
         sessionStorage.setItem(TIMER_STORAGE_KEY, String(timerStartMs));
+        sessionStorage.removeItem(ZAVODTSOV_SHOWN_KEY);
       } catch (_) {}
       updateQuestTimerUI();
     }

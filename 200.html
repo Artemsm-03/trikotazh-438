@@ -1466,6 +1466,40 @@
     </div>
   </div>
 
+  <!-- Модальное событие «Спецпроверка ОТК» (05:00 / тройной клик по ОТК / клавиша Z) -->
+  <div class="otk-zav-backdrop" id="modalOtkZavodtsov" hidden role="dialog" aria-modal="true" aria-labelledby="otkZavTitle">
+    <div class="otk-zav-sheet">
+      <div class="otk-zav-stamp-top">ВНЕПЛАНОВАЯ ПРОВЕРКА ОТК</div>
+
+      <div id="otkZavQuestionStep">
+        <h2 class="otk-zav-title" id="otkZavTitle">А сейчас за компьютер садится Александр Заводцов.</h2>
+        <p class="otk-zav-subtitle">Как зовут преподавателя, который сейчас с нами в одной комнате?</p>
+
+        <div class="otk-zav-options" id="otkZavOptions">
+          <button type="button" class="otk-zav-opt" data-zav-opt="0">1. Татьяна Артуровна</button>
+          <button type="button" class="otk-zav-opt" data-zav-opt="1">2. Ксения Валерьевна</button>
+          <button type="button" class="otk-zav-opt" data-zav-opt="2">3. Ксения Владиславовна</button>
+          <button type="button" class="otk-zav-opt" data-zav-opt="3">4. Ангелина Александровна</button>
+        </div>
+
+        <div class="otk-zav-warn" id="otkZavWarn" hidden role="alert">
+          Осторожно! Александр Заводцов под угрозой — попробуйте ещё раз!
+        </div>
+      </div>
+
+      <div id="otkZavSuccessStep" hidden>
+        <div class="otk-zav-polaroid">
+          <span class="otk-zav-corner-stamp">ПРИНЯТО ОТК • +15 СМ</span>
+          <img src="assets/otk-zavodtsov.jpg" alt="Александр Заводцов спасён" class="otk-zav-photo" />
+        </div>
+        <p class="otk-zav-caption">
+          Александр Заводцов спасён! Смена продолжается (+15 см к портновскому метру)
+        </p>
+        <button type="button" class="primary-action otk-zav-close-btn" id="btnCloseOtkZav">Вернуться в цех</button>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/three.min.js"></script>
   <script src="quest-data.js"></script>
   <script src="frankenstein-game.js"></script>
