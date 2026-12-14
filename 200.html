@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#136A4E" />
+  <title>Крокодил в Трикотажном Цеху — Квест по швейно-трикотажным товарам</title>
+  <meta name="description" content="Интерактивный квест по швейно-трикотажным товарам: «Крокодил», «Элиас» и «Операция Кокетка» — доведи Диму до 438 кабинета." />
+  <link rel="stylesheet" href="vendor/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="intro-locked">
+  <!-- Экстренный стартовый экран тревоги (z-index: 99999) -->
+  <section class="emergency-overlay" id="emergencyIntroOverlay" role="dialog" aria-modal="true" aria-labelledby="emergencyTitle">
+    <div class="emergency-vignette" aria-hidden="true"></div>
+    <div class="emergency-card">
+      <div class="emergency-badge">🚨 ЭКСТРЕННОЕ ВКЛЮЧЕНИЕ ИЗ ЦЕХА • ОТК РЭУ</div>
+      <h1 class="emergency-title" id="emergencyTitle">У нас не так много времени, помогите нам!</h1>
+      <p class="emergency-desc">
+        Вся партия перепутана, ярлыки сорваны! Нужно решить квест за 45 минут, чтобы спасти всю продукцию до прихода проверки.
+      </p>
+
+      <div class="emergency-timer-box" aria-label="Таймер до прихода проверки">
+        <span class="emergency-rec-dot" aria-hidden="true"></span>
+        <span id="emergencyBigTimer">45:00</span>
+      </div>
+
+      <div class="emergency-refuse-banner" id="emergencyRefuseBanner" hidden>
+        Поздно отказываться! Двери цеха уже заблокированы, проверка на пороге — запускаем квест принудительно!
+      </div>
+
+      <div class="emergency-actions">
+        <button type="button" class="emergency-btn-help" id="btnEmergencyHelp">Помочь ребятам</button>
+        <button type="button" class="emergency-btn-refuse" id="btnEmergencyRefuse">Сами справитесь</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Вступительный видеоэкран перед началом квеста -->
+  <section class="intro-gate" id="introGate" aria-label="Видео-вступление к квесту">
+    <div class="intro-card">
+      <div class="intro-card-top">
+        <div class="intro-title-group">
+          <span class="garment-tag-pill">Вводный инструктаж перед стартом</span>
+          <h2>Посмотрите видео-пролог — сразу после него откроется квест</h2>
+        </div>
+        <span class="lot-code" id="introTimerBadge">Длительность: 01:02</span>
+      </div>
+
+      <div id="introVideoBlock">
+        <div class="intro-video-frame">
+          <video
+            id="introVideoEl"
+            src="assets/intro.mp4"
+            poster="assets/intro-poster.jpg"
+            playsinline
+            preload="metadata"
+          ></video>
+
+          <div class="intro-play-cover" id="introPlayCover">
+            <button type="button" class="intro-big-play-btn" id="btnStartIntroVideo">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3.5L16.5 10L5 16.5V3.5Z" fill="currentColor" />
+              </svg>
+              Смотреть видео-пролог
+            </button>
+            <span class="intro-cover-note">Включится со звуком · после ролика откроется выбор игры</span>
+          </div>
+        </div>
+
+        <div class="intro-card-footer">
+          <div class="intro-status-note">
+            <div class="intro-mini-avatars" aria-hidden="true">
+              <img src="assets/team/m1_avatar.jpg" alt="" />
+              <img src="assets/team/m2_avatar.jpg" alt="" />
+              <img src="assets/team/m3_avatar.jpg" alt="" />
+              <img src="assets/team/m4_avatar.jpg" alt="" />
+              <img src="assets/team/m5_avatar.jpg" alt="" />
+            </div>
+            <span id="introLiveStatus">После просмотра выберите любую из четырёх игр квеста</span>
+          </div>
+
+          <button type="button" class="intro-skip-btn" id="btnSkipIntro">Пропустить видео к выбору игры</button>
+        </div>
+      </div>
+
+      <!-- Экран выбора между двумя играми сразу после видео -->
+      <div class="intro-choice-stage" id="introChoiceBlock" hidden>
+        <p class="intro-choice-lead">
+          Видео просмотрено! Выберите, с какой игры начать квест по швейно-трикотажным товарам (переключаться между ними можно в любой момент вверху сайта):
+        </p>
+
+        <div class="post-video-two-buttons">
+          <button type="button" class="game-choice-big-btn choice-croc" id="btnChooseCrocAfterVideo">
+            <span class="choice-tag">ИГРА 1 · ПАНТОМИМА</span>
+            <span class="choice-name">Крокодил</span>
+            <span class="choice-desc">Показывайте швейно-трикотажные товары жестами без слов по 5 цехам, расшифровывайте сценки и собирайте манекены нашей пятёрки.</span>
+            <span class="choice-cta-pill">Открыть «Крокодил»</span>
+          </button>
+
+          <button type="button" class="game-choice-big-btn choice-alias" id="btnChooseAliasAfterVideo">
+            <span class="choice-tag">ИГРА 2 · КВИЗ-ОБЪЯСНЯЛКА</span>
+            <span class="choice-name">Элиас</span>
+            <span class="choice-desc">Угадывайте полотна, детали кроя, фурнитуру и дефекты ОТК по объяснениям наших мастеров без однокоренных слов — в марафоне или блице!</span>
+            <span class="choice-cta-pill">Открыть «Элиас»</span>
+          </button>
+
+          <button type="button" class="game-choice-big-btn choice-koketka" id="btnChooseKoketkaAfterVideo">
+            <span class="choice-tag">ИГРА 3 · МИССИЯ НА КАРТЕ</span>
+            <span class="choice-name">Операция «Кокетка»</span>
+            <span class="choice-desc">Посмотрите видео-инструктаж и проведите Диму по карте до двери 438 кабинета, отвечая на вопросы по конспекту с подсказками!</span>
+            <span class="choice-cta-pill">Открыть «Операцию Кокетка»</span>
+          </button>
+
+          <button type="button" class="game-choice-big-btn choice-frank" id="btnChooseFrankAfterVideo">
+            <span class="choice-tag">ИГРА 4 · СБОРКА НА ВРЕМЯ</span>
+            <span class="choice-name">Франкенштейн-Ателье</span>
+            <span class="choice-desc">Монитор с эскизами сгорел! За 60 сек сшейте костюм по истеричному ТЗ арт-директора и не превратите модель в мутанта!</span>
+            <span class="choice-cta-pill">Спасти показ!</span>
+          </button>
+
+          <button type="button" class="game-choice-big-btn choice-runner3d" id="btnChooseRunner3dAfterVideo">
+            <span class="choice-tag">ИГРА 5 · 3D THREE.JS (W A S D)</span>
+            <span class="choice-name">Убеги от Татьяны Артуровны</span>
+            <span class="choice-desc">3D-раннер от 1-го и 3-го лица со Степой в 3D: собирай ножницы, иглы и пуговицы и перепрыгивай оверлок на W A S D!</span>
+            <span class="choice-cta-pill">Бежать в 3D!</span>
+          </button>
+
+          <button type="button" class="game-choice-big-btn choice-ta-audit" id="btnChooseTaAuditAfterVideo">
+            <span class="choice-tag">ИГРА 6 · ЭКСПРЕСС-АУДИТ ОТК</span>
+            <span class="choice-name">Проверка Татьяны Артуровны</span>
+            <span class="choice-desc">Срочное включение с 4 этажа, 30-секундный экспресс-аудит ярлыка по ТР ТС 017/2011 (+20 см) и финальный отчёт!</span>
+            <span class="choice-cta-pill">Пройти проверку!</span>
+          </button>
+        </div>
+
+        <div class="intro-card-footer" style="margin-top: 16px;">
+          <div class="intro-status-note">
+            <div class="intro-mini-avatars" aria-hidden="true">
+              <img src="assets/team/m1_avatar.jpg" alt="" />
+              <img src="assets/team/m2_avatar.jpg" alt="" />
+              <img src="assets/team/m3_avatar.jpg" alt="" />
+              <img src="assets/team/m4_avatar.jpg" alt="" />
+              <img src="assets/team/m5_avatar.jpg" alt="" />
+            </div>
+            <span>Все игры пополняют общую портновскую ленту до диплома 150 см</span>
+          </div>
+          <button type="button" class="intro-skip-btn" id="btnRewatchFromChooser">Посмотреть видео ещё раз</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Новогодний снегопад, гирлянды и ёлочки с подарками по бокам -->
+  <div class="holiday-side-layer" id="holidaySideLayer">
+    <div class="holiday-side-strip is-left">
+      <div class="holiday-snow-container" id="snowLeft" aria-hidden="true"></div>
+
+      <svg class="holiday-top-ornament" viewBox="0 0 110 118" aria-hidden="true">
+        <path d="M8 10 Q44 30 96 14" stroke="#136A4E" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M18 14 L26 24 M34 20 L40 31 M54 22 L58 32 M72 18 L76 29 M88 15 L91 25" stroke="#0D4E39" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="36" y1="24" x2="36" y2="54" stroke="#16202A" stroke-width="1.6"/>
+        <circle cx="36" cy="68" r="14" fill="#C93B33" stroke="#16202A" stroke-width="2"/>
+        <path d="M30 61 Q34 57 39 59" stroke="#FAF9F5" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="32" y="51" width="8" height="5" fill="#F0C239" stroke="#16202A" stroke-width="1.4"/>
+        <line x1="74" y1="20" x2="74" y2="42" stroke="#16202A" stroke-width="1.6"/>
+        <path d="M64 58 C64 46 84 46 84 58 L88 66 H60 Z" fill="#F0C239" stroke="#16202A" stroke-width="2"/>
+        <circle cx="74" cy="68" r="3" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+      </svg>
+
+      <svg class="holiday-tree is-left-tree" viewBox="0 0 136 226" aria-hidden="true">
+        <!-- Снежный сугроб -->
+        <ellipse cx="68" cy="214" rx="60" ry="12" fill="#FAF9F5" stroke="#16202A" stroke-width="2"/>
+        <!-- Ствол -->
+        <rect x="59" y="176" width="18" height="34" fill="#6D472B" stroke="#16202A" stroke-width="2.2"/>
+        <!-- Нижний ярус -->
+        <path d="M68 104 L12 182 Q40 190 68 182 Q96 190 124 182 Z" fill="#0D4E39" stroke="#16202A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M16 179 Q30 186 44 178 Q58 186 68 179 Q82 186 96 178 Q108 186 120 179" fill="none" stroke="#FAF9F5" stroke-width="4" stroke-linecap="round"/>
+        <!-- Средний ярус -->
+        <path d="M68 62 L22 132 Q45 140 68 133 Q91 140 114 132 Z" fill="#136A4E" stroke="#16202A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M26 129 Q40 136 54 129 Q68 136 82 129 Q96 136 110 129" fill="none" stroke="#FAF9F5" stroke-width="3.6" stroke-linecap="round"/>
+        <!-- Верхний ярус -->
+        <path d="M68 28 L35 84 Q51 90 68 85 Q85 90 101 84 Z" fill="#177E5C" stroke="#16202A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M39 82 Q52 88 68 83 Q84 88 97 82" fill="none" stroke="#FAF9F5" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Звезда на макушке -->
+        <polygon points="68,6 73,17 85,18 76,26 79,38 68,31 57,38 60,26 51,18 63,17" fill="#F0C239" stroke="#16202A" stroke-width="2"/>
+        <!-- Гирлянда -->
+        <path d="M47 68 Q68 82 91 66 M34 114 Q68 132 103 112 M22 162 Q68 182 114 160" fill="none" stroke="#F0C239" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <!-- Огоньки -->
+        <circle class="tree-light l1" cx="52" cy="72" r="3.6" fill="#F0C239" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l2" cx="82" cy="70" r="3.6" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l3" cx="44" cy="118" r="4" fill="#4BA3E3" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l1" cx="68" cy="122" r="4" fill="#FAF9F5" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l2" cx="92" cy="116" r="4" fill="#F0C239" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l3" cx="35" cy="164" r="4.2" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l1" cx="68" cy="170" r="4.2" fill="#4BA3E3" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l2" cx="101" cy="162" r="4.2" fill="#FAF9F5" stroke="#16202A" stroke-width="1.2"/>
+        <!-- Игрушки и карамельная трость -->
+        <circle cx="67" cy="54" r="5.5" fill="#C93B33" stroke="#16202A" stroke-width="1.6"/>
+        <circle cx="56" cy="100" r="6" fill="#F0C239" stroke="#16202A" stroke-width="1.6"/>
+        <circle cx="80" cy="144" r="6.5" fill="#C93B33" stroke="#16202A" stroke-width="1.6"/>
+        <path d="M44 140 C44 134 52 134 52 140 V156" fill="none" stroke="#FAF9F5" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M44 140 C44 134 52 134 52 140 V156" fill="none" stroke="#C93B33" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round"/>
+        <!-- Подарки под ёлкой -->
+        <rect x="20" y="190" width="24" height="22" fill="#C93B33" stroke="#16202A" stroke-width="2"/>
+        <rect x="30" y="190" width="4" height="22" fill="#F0C239"/>
+        <rect x="20" y="199" width="24" height="4" fill="#F0C239"/>
+        <rect x="90" y="194" width="26" height="18" fill="#F0C239" stroke="#16202A" stroke-width="2"/>
+        <rect x="101" y="194" width="4" height="18" fill="#C93B33"/>
+        <rect x="90" y="201" width="26" height="4" fill="#C93B33"/>
+      </svg>
+
+      <button type="button" class="holiday-gift-btn" id="btnGiftLeft" data-gift-side="left" title="Нажми на подарок под ёлкой!">🎁</button>
+    </div>
+
+    <div class="holiday-side-strip is-right">
+      <div class="holiday-snow-container" id="snowRight" aria-hidden="true"></div>
+
+      <svg class="holiday-top-ornament" viewBox="0 0 110 118" aria-hidden="true">
+        <path d="M14 14 Q66 30 102 10" stroke="#136A4E" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M22 15 L25 25 M40 19 L44 30 M58 22 L62 32 M78 20 L82 31 M94 14 L98 24" stroke="#0D4E39" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="74" y1="24" x2="74" y2="54" stroke="#16202A" stroke-width="1.6"/>
+        <circle cx="74" cy="68" r="14" fill="#C93B33" stroke="#16202A" stroke-width="2"/>
+        <path d="M68 61 Q72 57 77 59" stroke="#FAF9F5" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="70" y="51" width="8" height="5" fill="#F0C239" stroke="#16202A" stroke-width="1.4"/>
+        <line x1="36" y1="20" x2="36" y2="42" stroke="#16202A" stroke-width="1.6"/>
+        <path d="M26 58 C26 46 46 46 46 58 L50 66 H22 Z" fill="#F0C239" stroke="#16202A" stroke-width="2"/>
+        <circle cx="36" cy="68" r="3" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+      </svg>
+
+      <svg class="holiday-tree is-right-tree" viewBox="0 0 136 226" aria-hidden="true">
+        <ellipse cx="68" cy="214" rx="60" ry="12" fill="#FAF9F5" stroke="#16202A" stroke-width="2"/>
+        <rect x="59" y="176" width="18" height="34" fill="#6D472B" stroke="#16202A" stroke-width="2.2"/>
+        <path d="M68 104 L12 182 Q40 190 68 182 Q96 190 124 182 Z" fill="#0D4E39" stroke="#16202A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M16 179 Q30 186 44 178 Q58 186 68 179 Q82 186 96 178 Q108 186 120 179" fill="none" stroke="#FAF9F5" stroke-width="4" stroke-linecap="round"/>
+        <path d="M68 62 L22 132 Q45 140 68 133 Q91 140 114 132 Z" fill="#136A4E" stroke="#16202A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M26 129 Q40 136 54 129 Q68 136 82 129 Q96 136 110 129" fill="none" stroke="#FAF9F5" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M68 28 L35 84 Q51 90 68 85 Q85 90 101 84 Z" fill="#177E5C" stroke="#16202A" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M39 82 Q52 88 68 83 Q84 88 97 82" fill="none" stroke="#FAF9F5" stroke-width="3.2" stroke-linecap="round"/>
+        <polygon points="68,6 73,17 85,18 76,26 79,38 68,31 57,38 60,26 51,18 63,17" fill="#F0C239" stroke="#16202A" stroke-width="2"/>
+        <path d="M47 68 Q68 82 91 66 M34 114 Q68 132 103 112 M22 162 Q68 182 114 160" fill="none" stroke="#F0C239" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <circle class="tree-light l2" cx="52" cy="72" r="3.6" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l1" cx="82" cy="70" r="3.6" fill="#F0C239" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l3" cx="44" cy="118" r="4" fill="#FAF9F5" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l2" cx="68" cy="122" r="4" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l1" cx="92" cy="116" r="4" fill="#4BA3E3" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l3" cx="35" cy="164" r="4.2" fill="#F0C239" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l2" cx="68" cy="170" r="4.2" fill="#C93B33" stroke="#16202A" stroke-width="1.2"/>
+        <circle class="tree-light l1" cx="101" cy="162" r="4.2" fill="#4BA3E3" stroke="#16202A" stroke-width="1.2"/>
+        <circle cx="67" cy="54" r="5.5" fill="#F0C239" stroke="#16202A" stroke-width="1.6"/>
+        <circle cx="80" cy="100" r="6" fill="#C93B33" stroke="#16202A" stroke-width="1.6"/>
+        <circle cx="56" cy="144" r="6.5" fill="#F0C239" stroke="#16202A" stroke-width="1.6"/>
+        <path d="M84 140 C84 134 92 134 92 140 V156" fill="none" stroke="#FAF9F5" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M84 140 C84 134 92 134 92 140 V156" fill="none" stroke="#C93B33" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round"/>
+        <rect x="20" y="194" width="26" height="18" fill="#4BA3E3" stroke="#16202A" stroke-width="2"/>
+        <rect x="31" y="194" width="4" height="18" fill="#FAF9F5"/>
+        <rect x="20" y="201" width="26" height="4" fill="#FAF9F5"/>
+        <rect x="92" y="188" width="24" height="24" fill="#C93B33" stroke="#16202A" stroke-width="2"/>
+        <rect x="102" y="188" width="4" height="24" fill="#F0C239"/>
+        <rect x="92" y="198" width="24" height="4" fill="#F0C239"/>
+      </svg>
+
+      <button type="button" class="holiday-gift-btn" id="btnGiftRight" data-gift-side="right" title="Нажми на подарок под ёлкой!">🎁</button>
+    </div>
+  </div>
+
+  <!-- Летающий в невесомости Тимур по бокам сайта -->
+  <div class="timur-floaters-layer" id="timurFloaters" aria-hidden="true">
+    <div class="timur-floater is-left">
+      <div class="timur-shout-bubble">Помогите пройти квест!</div>
+      <div class="timur-zero-g-body">
+        <img src="assets/team/timur_fly.png" alt="" />
+      </div>
+    </div>
+    <div class="timur-floater is-right">
+      <div class="timur-shout-bubble">Помогите пройти квест!</div>
+      <div class="timur-zero-g-body">
+        <img src="assets/team/timur_fly.png" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Вшивной ярлык шапки (стильный 2-рядный пульт) -->
+    <header class="woven-topbar" id="wovenTopbar">
+      <div class="topbar-main-row">
+        <div class="brand-mark">
+          <div class="croc-emblem" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M3 17.5C3 14.5 5.5 12 9 12H15L19 9L21 11.5L25 11.5L23.5 15L25 17.5H17.5L15.5 15.5L13.5 17.5H3Z" fill="currentColor"/>
+              <circle cx="18.2" cy="12.5" r="1.2" fill="#16202A"/>
+              <path d="M5 21.5H23" stroke="#F0C239" stroke-width="2" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+          <div>
+            <p class="brand-title">Крокодил в трикотажном цеху</p>
+            <p class="brand-sub">
+              Квест-ателье по швейно-трикотажным товарам
+              <span class="topbar-std-chip">ТР ТС 017/2011</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-quick-actions">
+          <button type="button" class="topbar-cm-pill" id="headerCmPill" title="Открыть диплом товароведа">0 / 150 см</button>
+          <button type="button" class="topbar-action-pill mobile-menu-toggle" id="btnMobileMenu" aria-expanded="false">⚙ Меню</button>
+          <button type="button" class="topbar-action-pill" id="btnOpenCareLab">🏷 Ярлык ухода</button>
+          <button type="button" class="topbar-action-pill mobile-gift-pill" id="btnMobileGift">🎁 Подарки (0/2)</button>
+          <button type="button" class="topbar-action-pill" id="btnReplayIntro">▶ Смотреть интро</button>
+          <button type="button" class="topbar-action-pill" id="btnOpenRename">✎ Имена команды</button>
+        </div>
+      </div>
+
+      <div class="topbar-dock-row">
+        <div class="topbar-switches" role="group" aria-label="Эффекты сайта">
+          <button type="button" class="topbar-toggle-pill is-on" id="btnToggleSound">Звук: вкл</button>
+          <button type="button" class="topbar-toggle-pill is-on" id="btnToggleFlyers">Невесомость: вкл</button>
+          <button type="button" class="topbar-toggle-pill is-on" id="btnToggleHoliday">Новый год: вкл</button>
+        </div>
+
+        <div class="topbar-dock-right">
+          <button type="button" class="topbar-action-pill" id="btnShareSite">🔗 Поделиться</button>
+          <button type="button" class="topbar-reset-pill" id="btnResetQuest">↺ Сбросить метры</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Сквозной переключатель двух игр квеста: Крокодил <-> Элиас -->
+    <nav class="game-hub-bar" aria-label="Выбор игры на сайте">
+      <span class="game-hub-label">Активная игра квеста:</span>
+      <div class="game-hub-buttons">
+        <button type="button" class="hub-switch-btn is-active" data-game="croc" id="hubBtnCroc">
+          Крокодил (пантомима)
+        </button>
+        <button type="button" class="hub-switch-btn" data-game="alias" id="hubBtnAlias">
+          Элиас (квиз-объяснялка)
+        </button>
+        <button type="button" class="hub-switch-btn" data-game="koketka" id="hubBtnKoketka">
+          Операция «Кокетка» (438 каб.)
+        </button>
+        <button type="button" class="hub-switch-btn" data-game="frank" id="hubBtnFrank">
+          Франкенштейн-Ателье
+        </button>
+        <button type="button" class="hub-switch-btn" data-game="runner3d" id="hubBtnRunner3d">
+          Убеги от Татьяны Артуровны
+        </button>
+        <button type="button" class="hub-switch-btn" data-game="ta_audit" id="hubBtnTaAudit">
+          Проверка Татьяны Артуровны
+        </button>
+      </div>
+    </nav>
+
+    <!-- Первый экран с пятёркой ведущих -->
+    <section class="atelier-hero">
+      <div class="hero-pitch">
+        <div>
+          <span class="garment-tag-pill">5 мастеров цеха · 40 лекал пантомимы · 3 режима игры</span>
+          <h1 class="hero-heading">Покажи кулирную гладь, оверлок и усадку свитера без единого слова</h1>
+          <p class="hero-lead">
+            Пройдите все пять швейно-трикотажных цехов вместе с нашей пятёркой мастеров: объясняйте жестами полотна, детали кроя и дефекты ОТК, отматывайте портновский сантиметр до отметки 150 см и заберите диплом эксперта.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="primary-action" id="btnStartCrocHero">Играть в «Крокодил»</button>
+          <button type="button" class="secondary-action" id="btnStartAliasHero">Играть в «Элиас-квиз»</button>
+          <button type="button" class="koketka-action" id="btnStartKoketkaHero">Операция «Кокетка»</button>
+          <button type="button" class="frank-action" id="btnStartFrankHero">Франкенштейн-Ателье</button>
+          <button type="button" class="runner3d-action" id="btnStartRunner3dHero">Убеги от Татьяны Артуровны</button>
+          <button type="button" class="ta-audit-action" id="btnStartTaAuditHero">Проверка Татьяны Артуровны</button>
+          <button type="button" class="reset-btn" id="btnJumpMannequin" style="padding: 12px 16px;">Примерочная: наши 5 образов</button>
+        </div>
+      </div>
+
+      <aside class="team-swatch-board" aria-label="Команда мастеров квеста">
+        <div class="swatch-board-head">
+          <h2 class="swatch-board-title">Хранители пяти цехов</h2>
+          <span class="swatch-board-hint">Нажми на участника, чтобы выбрать цех</span>
+        </div>
+
+        <div class="hero-cast-strip" id="heroCastStrip"></div>
+
+        <div class="cast-spotlight-bar">
+          <span id="heroCastSummary">Выбран Цех 1: трикотажные петли и полотна</span>
+          <button type="button" class="rename-inline-btn" id="btnQuickRename">Изменить имена</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Сантиметровая лента прогресса квеста (0–150 см) -->
+    <section class="measuring-tape-wrap" aria-label="Сантиметровая лента прогресса квеста">
+      <div class="tape-metal-tip left" aria-hidden="true"></div>
+      <div class="tape-metal-tip right" aria-hidden="true"></div>
+
+      <div class="tape-header">
+        <h2 class="tape-title">Портновская лента квеста: от раскроя до диплома ОТК</h2>
+        <div class="tape-readout" id="tapeReadout">0 / 150 см · Стажёр цеха</div>
+      </div>
+
+      <div class="tape-track-outer" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="tapeProgressBar">
+        <div class="tape-progress-fill" id="tapeProgressFill">0 см</div>
+      </div>
+
+      <div class="tape-stations" id="tapeStations"></div>
+
+      <!-- Секретный код из «Франкенштейн-Ателье» -->
+      <div class="secret-code-bar">
+        <label for="secretCodeInput" class="secret-code-label">Секретный код технолога:</label>
+        <div class="secret-code-controls">
+          <input type="text" id="secretCodeInput" class="secret-code-input" maxlength="24" placeholder="Например: ОВЕРЛОК-2026" />
+          <button type="button" class="secret-code-btn" id="btnRedeemCode">Активировать (+30 см)</button>
+        </div>
+        <span class="secret-code-status" id="secretCodeStatus">Найдите код в финале 4-й игры</span>
+      </div>
+    </section>
+
+    <!-- ОБЁРТКА ИГРЫ 1: КРОКОДИЛ -->
+    <div class="croc-game-wrapper" id="crocGameWrapper">
+    <!-- Переключатель трёх режимов квеста Крокодил -->
+    <nav class="mode-switcher" aria-label="Режимы квеста" id="questArenaAnchor">
+      <button type="button" class="mode-tab is-active" data-mode="croc">
+        <span class="mode-tab-title">1. Живой «Крокодил» по цехам</span>
+        <span class="mode-tab-desc">Показывай термины жестами на время с усложнениями от нашей пятёрки</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="solo">
+        <span class="mode-tab-title">2. Расшифруй пантомиму</span>
+        <span class="mode-tab-desc">Угадывай, какой швейный или трикотажный товар показывают ребята</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="mannequin">
+        <span class="mode-tab-title">3. Манекен без головы и ОТК</span>
+        <span class="mode-tab-desc">Подбери мастера к манекену и проведи экспертизу наших 5 образов</span>
+      </button>
+    </nav>
+
+    <!-- РЕЖИМ 1: Живой Крокодил -->
+    <section class="mode-panel" id="panel-croc">
+      <div class="croc-workspace">
+        <!-- Карточка показывающего / хранителя цеха -->
+        <aside class="mime-host-card">
+          <div class="host-card-header">
+            <span class="host-badge" id="hostBadgeCode">АРТ. ТР-01</span>
+            <div class="host-switcher-mini" id="hostMiniSwitcher" title="Кто сейчас у подиума"></div>
+          </div>
+
+          <div class="host-photo-stage">
+            <img id="hostMainPhoto" src="assets/team/m1_face.jpg" alt="Ведущий цеха" />
+          </div>
+
+          <div class="angle-pills" role="group" aria-label="Ракурс образа мастера">
+            <button type="button" class="angle-pill is-active" data-angle="face">Портрет</button>
+            <button type="button" class="angle-pill" data-angle="front">Манекен</button>
+            <button type="button" class="angle-pill" data-angle="back">Со спины</button>
+          </div>
+
+          <h3 class="host-name-line" id="hostNameLine">Дима</h3>
+          <p class="host-role-line" id="hostRoleLine">Мастер кулирной глади</p>
+
+          <div class="twist-box">
+            <div class="twist-toggle-row">
+              <span>Усложнение от мастера</span>
+              <label>
+                <input type="checkbox" id="chkEnableTwist" checked /> активно
+              </label>
+            </div>
+            <p id="hostTwistText" style="margin: 0;"></p>
+          </div>
+        </aside>
+
+        <!-- Главная картонная бирка с заданием Крокодила -->
+        <div class="hangtag-stage">
+          <div class="eyelet-hole" aria-hidden="true"></div>
+
+          <div class="stage-top-meta">
+            <div>
+              <h2 class="workshop-title-live" id="liveWorkshopTitle">Цех 1. Трикотажные петли и полотна</h2>
+              <span style="font-size: 0.86rem; color: var(--muted);" id="workshopDeckCount">Карточка 1 из 8 в этом цеху</span>
+            </div>
+
+            <div class="scoreboard-pills">
+              <span class="score-pill" id="pillSolvedCount">Угадано: 0</span>
+              <span class="score-pill" id="pillStreakCount">Серия: 0</span>
+            </div>
+          </div>
+
+          <!-- Таймер раунда -->
+          <div class="timer-ribbon">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="timer-clock" id="timerClock">01:00</span>
+              <span style="font-size: 0.84rem; color: var(--muted);" id="timerStatusText">Готов к показу</span>
+            </div>
+
+            <div class="timer-presets">
+              <button type="button" class="preset-btn" data-sec="45">45 сек</button>
+              <button type="button" class="preset-btn is-active" data-sec="60">60 сек</button>
+              <button type="button" class="preset-btn" data-sec="90">90 сек</button>
+              <button type="button" class="timer-start-btn" id="btnTimerToggle">Запустить секундомер</button>
+            </div>
+          </div>
+
+          <!-- Секретное лекало карточки -->
+          <div class="pattern-card-zone">
+            <div class="secret-curtain" id="secretCurtain">
+              <h4>Секретное лекало для показывающего</h4>
+              <p>Отверните экран от угадывающих или подойдите один, чтобы подсмотреть задание и запрещённый приём.</p>
+              <button type="button" class="primary-action" id="btnRevealWord">Открыть слово и начать показ</button>
+            </div>
+
+            <div id="revealedCardContent" hidden>
+              <div class="revealed-card-head">
+                <span class="reward-chip" id="cardRewardChip">Награда: +15 см на ленту</span>
+                <button type="button" class="hide-word-btn" id="btnHideWord">Спрятать слово от зала</button>
+              </div>
+
+              <h3 class="croc-target-word" id="crocTargetWord">Спущенная петля</h3>
+
+              <div class="director-grid">
+                <div class="act-tip-box">
+                  <span class="box-caption">Как круто изобразить без слов:</span>
+                  <span id="crocActIdea"></span>
+                </div>
+                <div class="taboo-tip-box">
+                  <span class="box-caption">Табу этого раунда:</span>
+                  <span id="crocTabooText"></span>
+                </div>
+              </div>
+
+              <div class="croc-verdict-bar">
+                <button type="button" class="btn-guessed" id="btnWordGuessed">Угадали! Засчитать сантиметры</button>
+                <button type="button" class="btn-hint" id="btnShowGostHint">Дать залу подсказку из ГОСТа</button>
+                <button type="button" class="btn-skip" id="btnSkipCard">Другое лекало</button>
+              </div>
+            </div>
+
+            <div class="fact-toast" id="gostFactBox" hidden>
+              <strong>Справка товароведа:</strong> <span id="gostFactText"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РЕЖИМ 2: Соло-блиц «Расшифруй пантомиму» -->
+    <section class="mode-panel" id="panel-solo" hidden>
+      <div class="solo-layout">
+        <div class="solo-actor-frame">
+          <img id="soloActorImg" src="assets/team/m1_face.jpg" alt="Участник показывает сценку" />
+          <h3 id="soloActorName" style="font-family: var(--font-display); font-size: 1.02rem; margin: 12px 0 4px;">Дима показывает:</h3>
+          <p id="soloActorRole" style="margin: 0; font-size: 0.84rem; color: var(--muted);">Мастер кулирной глади</p>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+            <span class="garment-tag-pill" id="soloStepBadge">Сценка 1 из 8 · +10 см за верный ответ</span>
+            <span class="lot-code" id="soloScoreBadge">Разгадано: 0 / 8</span>
+          </div>
+
+          <div class="speech-pantomime" id="soloSceneText"></div>
+          <p style="font-weight: 700; margin: 0 0 12px;" id="soloQuestionText"></p>
+
+          <div class="solo-options" id="soloOptionsGrid"></div>
+
+          <div class="fact-toast" id="soloExplainBox" hidden>
+            <p id="soloExplainText" style="margin: 0 0 12px;"></p>
+            <button type="button" class="secondary-action" id="btnNextSolo">Следующая пантомима</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РЕЖИМ 3: Манекен без головы + Каталог наших 5 образов -->
+    <section class="mode-panel" id="panel-mannequin" hidden>
+      <div class="mannequin-quest-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <span class="garment-tag-pill">Спец-испытание примерочной · +15 см за полный разбор</span>
+            <h2 style="font-family: var(--font-display); font-size: 1.3rem; margin: 10px 0 6px;">Чей это манекен и что на нём надето?</h2>
+            <p style="margin: 0; color: var(--muted); max-width: 65ch;">
+              На наших модельных листах слева изображён манекен без головы! Сначала верните мастеру его голову, а затем проведите товароведную экспертизу его изделия.
+            </p>
+          </div>
+          <span class="lot-code" id="mannequinRoundReadout">Образец 1 из 5</span>
+        </div>
+
+        <div class="mannequin-arena">
+          <div class="headless-display">
+            <img class="body-shot" id="mannequinBodyImg" src="assets/team/m1_front.jpg" alt="Манекен без головы в одежде участника" />
+            <div class="attached-head-badge" id="attachedHeadBadge" hidden>
+              <img id="attachedHeadImg" src="assets/team/m1_avatar.jpg" alt="Подобранный участник" />
+            </div>
+          </div>
+
+          <div>
+            <p style="font-weight: 700; margin: 0;">Шаг 1. Выберите, чей это образ:</p>
+            <div class="head-picker-strip" id="headPickerStrip"></div>
+
+            <div id="mannequinQuizBlock" hidden>
+              <p style="font-weight: 700; margin: 0 0 10px;" id="mannequinQuizPrompt"></p>
+              <div class="solo-options" id="mannequinQuizOptions"></div>
+            </div>
+
+            <div class="fact-toast" id="mannequinResultToast" hidden>
+              <p id="mannequinResultText" style="margin: 0 0 12px;"></p>
+              <button type="button" class="secondary-action" id="btnNextMannequin">Следующий манекен команды</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Полный каталог-лукбук всех 5 участников -->
+      <h2 class="lookbook-section-title">Паспорта швейно-трикотажных образов нашей команды</h2>
+      <div class="lookbook-grid" id="teamLookbookGrid"></div>
+    </section>
+    </div>
+
+    <!-- ОБЁРТКА ИГРЫ 2: ЭЛИАС В ФОРМАТЕ КВИЗА С 30 ФОТО-КАРТОЧКАМИ -->
+    <section class="alias-section" id="aliasGameSection" hidden aria-label="Игра Элиас в формате квиза">
+      <!-- Переключатель внутри Элиаса: Квиз по фото-карточкам <-> Колода всех 30 фото-карточек -->
+      <div class="alias-view-tabs" role="tablist" aria-label="Режимы Элиаса">
+        <button type="button" class="alias-view-tab is-active" data-alias-view="quiz" id="tabAliasQuizView">
+          Элиас-квиз по фото-карточкам
+        </button>
+        <button type="button" class="alias-view-tab" data-alias-view="deck" id="tabAliasDeckView">
+          Колода: все 30 фото-карточек Элиаса
+        </button>
+      </div>
+
+      <div class="croc-workspace" id="aliasQuizWorkspace">
+        <!-- Левая колонка: Мастер-объясняющий + режим и подсказки -->
+        <aside class="mime-host-card">
+          <div class="host-card-header">
+            <span class="host-badge" id="aliasHostBadge">АРТ. ТР-01</span>
+            <div class="host-switcher-mini" id="aliasHostSwitcher" title="Кто из мастеров объясняет"></div>
+          </div>
+
+          <div class="talking-face-stage">
+            <canvas id="aliasFaceCanvas" width="338" height="422" aria-label="Анимированный портрет мастера Элиаса"></canvas>
+            <div class="speaking-pill" id="aliasSpeakingPill" hidden>
+              <span id="aliasSpeakingLabel">Говорит Дима...</span>
+              <span class="voice-eq" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="voice-controls-row">
+            <button type="button" class="voice-speak-btn" id="btnAliasSpeakNow">Озвучить карточку</button>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 600; cursor: pointer;">
+              <input type="checkbox" id="chkAliasAutoSpeak" checked />
+              Автоозвучка
+            </label>
+          </div>
+
+          <h3 class="host-name-line" id="aliasHostName">Дима</h3>
+          <p class="host-role-line" id="aliasHostRole">Мастер кулирной глади</p>
+
+          <div style="margin-bottom: 12px;">
+            <span style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px;">Формат Элиас-квиза:</span>
+            <div class="alias-mode-pills" id="aliasModePills">
+              <button type="button" class="alias-pill-btn is-active" data-alias-mode="marathon">Марафон (10 слов)</button>
+              <button type="button" class="alias-pill-btn" data-alias-mode="blitz">Блиц 60 сек</button>
+              <button type="button" class="alias-pill-btn" data-alias-mode="endless">Все 30 карточек</button>
+            </div>
+          </div>
+
+          <div class="twist-box">
+            <span style="display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px;">Швейные подсказки раунда:</span>
+            <div class="alias-lifelines">
+              <button type="button" class="lifeline-btn" id="btnAlias5050">Ножницы 50/50 (3)</button>
+              <button type="button" class="lifeline-btn" id="btnAliasHint">Намёк мастера</button>
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.8rem; cursor: pointer;">
+              <input type="checkbox" id="chkShowOptionPhotos" checked />
+              Показывать фото на карточках ответов
+            </label>
+          </div>
+        </aside>
+
+        <!-- Правая колонка: Карточка Элиас-квиза -->
+        <div class="hangtag-stage">
+          <div class="eyelet-hole" aria-hidden="true"></div>
+
+          <div class="stage-top-meta">
+            <div>
+              <h2 class="workshop-title-live">Элиас-квиз: швейно-трикотажные товары</h2>
+              <span style="font-size: 0.86rem; color: var(--muted);" id="aliasProgressSub">Раунд: слово 1 из 10 · выбери верную фото-карточку</span>
+            </div>
+
+            <div class="scoreboard-pills">
+              <span class="score-pill" id="aliasPointsPill">Очки: 0</span>
+              <span class="score-pill" id="aliasComboPill">Комбо: ×1</span>
+              <span class="score-pill" id="aliasBestPill">Рекорд: 0</span>
+            </div>
+          </div>
+
+          <!-- Фильтр тем + таймер для блица -->
+          <div class="timer-ribbon">
+            <div class="alias-topic-pills" id="aliasTopicPills">
+              <button type="button" class="alias-pill-btn is-active" data-topic="all">Все цеха (30)</button>
+              <button type="button" class="alias-pill-btn" data-topic="knit">Полотна</button>
+              <button type="button" class="alias-pill-btn" data-topic="cut">Крой и детали</button>
+              <button type="button" class="alias-pill-btn" data-topic="trim">Фурнитура и изделия</button>
+              <button type="button" class="alias-pill-btn" data-topic="otk">ОТК и машины</button>
+            </div>
+
+            <div id="aliasBlitzClockWrap" class="alias-blitz-clock-wrap" hidden>
+              <span class="timer-clock" id="aliasBlitzClock">01:00</span>
+              <button type="button" class="timer-start-btn" id="btnAliasBlitzRestart">Старт 60 сек</button>
+            </div>
+          </div>
+
+          <!-- Активная карточка вопроса Элиаса -->
+          <div id="aliasActivePlayZone">
+            <div class="alias-clue-card" id="aliasClueCard">
+              <span class="alias-speaker-tag" id="aliasSpeakerTag">Дима объясняет (Полотна и трикотаж):</span>
+              <p class="alias-clue-text" id="aliasClueText"></p>
+
+              <div class="alias-taboo-strip">
+                <label class="taboo-toggle-label">
+                  <input type="checkbox" id="chkShowAliasTaboo" />
+                  <span id="aliasTabooToggleText">Показать табу-слова карточки (3)</span>
+                </label>
+                <span class="taboo-hidden-note" id="aliasTabooHiddenNote">Табу-слова изначально спрятаны — поставьте галочку, чтобы открыть</span>
+                <div id="aliasTabooChips" class="taboo-chips-row" hidden></div>
+              </div>
+
+              <div class="alias-hint-banner" id="aliasHintBanner" hidden></div>
+            </div>
+
+            <div class="alias-options-grid" id="aliasOptionsGrid"></div>
+
+            <div class="fact-toast" id="aliasFeedbackBox" hidden>
+              <div class="alias-answer-card-reveal">
+                <img id="aliasRevealImg" src="assets/alias/a1.jpg" alt="Фото загаданного термина" />
+                <div>
+                  <strong id="aliasRevealTitle" style="display: block; font-size: 1.02rem; margin-bottom: 4px;"></strong>
+                  <p id="aliasFeedbackText" style="margin: 0; font-size: 0.9rem;"></p>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="button" class="secondary-action" id="btnAliasNextCard">Следующая карточка Элиаса</button>
+                <button type="button" class="reset-btn" id="btnAliasSkipToNewRound" style="background: var(--tag-paper); color: var(--ink);">Начать раунд заново</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Итоги раунда Элиас-квиза -->
+          <div class="alias-summary-panel" id="aliasSummaryPanel" hidden>
+            <span class="garment-tag-pill" id="aliasSummaryRank">Итог раунда Элиаса</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin: 10px 0 6px;" id="aliasSummaryTitle">Раунд завершён!</h3>
+            <p style="margin: 0; color: var(--muted);" id="aliasSummaryStats"></p>
+
+            <div class="alias-history-chips" id="aliasHistoryChips"></div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <button type="button" class="primary-action" id="btnAliasPlayAgain">Новый раунд «Элиас»</button>
+              <button type="button" class="secondary-action" id="btnOpenDeckFromSummary">Открыть все 30 фото-карточек</button>
+              <button type="button" class="reset-btn" id="btnSwitchToCrocFromSummary">Перейти в игру «Крокодил»</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Витрина-колода всех 30 фото-карточек Элиаса -->
+      <div class="alias-deck-showcase" id="aliasDeckShowcase" hidden>
+        <div class="alias-deck-toolbar">
+          <div>
+            <h2 style="font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 4px;">Колода из 30 фото-карточек «Элиас»</h2>
+            <span style="font-size: 0.86rem; color: var(--muted);">Каждое из 30 швейно-трикотажных слов оформлено отдельной карточкой с иллюстрацией, табу-словами и объяснением мастера</span>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <button type="button" class="secondary-action" id="btnToggleMaskDeckWords" style="padding: 8px 14px; font-size: 0.84rem;">
+              Скрыть слова (режим тренировки)
+            </button>
+          </div>
+        </div>
+
+        <div class="alias-topic-pills" id="aliasDeckFilterPills" style="margin-bottom: 18px;">
+          <button type="button" class="alias-pill-btn is-active" data-deck-topic="all">Все 30 карточек</button>
+          <button type="button" class="alias-pill-btn" data-deck-topic="knit">Полотна и трикотаж (6)</button>
+          <button type="button" class="alias-pill-btn" data-deck-topic="cut">Крой и детали (9)</button>
+          <button type="button" class="alias-pill-btn" data-deck-topic="trim">Фурнитура и изделия (6)</button>
+          <button type="button" class="alias-pill-btn" data-deck-topic="otk">ОТК, свойства и машины (9)</button>
+        </div>
+
+        <div class="alias-cards-gallery" id="aliasCardsGallery"></div>
+      </div>
+    </section>
+
+    <!-- ОБЁРТКА ИГРЫ 3: ОПЕРАЦИЯ «КОКЕТКА» (КАРТА ДО 438 КАБИНЕТА) -->
+    <section class="koketka-section" id="koketkaGameSection" hidden aria-label="Игра Операция Кокетка">
+      <!-- Этап А: Видео и предполётный инструктаж перед картой -->
+      <div class="koketka-briefing-card" id="koketkaBriefing">
+        <div class="koketka-briefing-head">
+          <div>
+            <span class="garment-tag-pill">Секретная миссия · Кабинет 438</span>
+            <h2 class="koketka-title">Операция «Кокетка»</h2>
+          </div>
+          <span class="lot-code" id="koketkaVideoStatusBadge">Видео-инструктаж · 00:10</span>
+        </div>
+
+        <div class="koketka-mission-alert" role="note">
+          <img src="assets/team/m1_avatar.jpg" alt="Дима" class="koketka-alert-avatar" />
+          <div>
+            <p class="koketka-alert-lead" id="koketkaBriefingLead">
+              От ваших действий зависит, доберётся ли Дима до 438 кабинета!
+            </p>
+            <p class="koketka-alert-sub">
+              Посмотрите видео-инструктаж и проведите <span data-dima-acc>Диму</span> от старта внизу карты до заветной двери <strong>438 кабинета</strong> наверху. На каждом шаге отвечайте на вопрос по конспекту швейно-трикотажных товаров — при затруднении берите подсказку из конспекта или 50/50. Ошибётесь 3 раза — и <span data-dima-name>Дима</span> не успеет к двери 438!
+            </p>
+          </div>
+        </div>
+
+        <div class="koketka-video-frame">
+          <video
+            id="koketkaVideoEl"
+            src="assets/koketka_intro.mp4"
+            poster="assets/koketka_poster.jpg"
+            playsinline
+            preload="metadata"
+          ></video>
+
+          <div class="intro-play-cover" id="koketkaPlayCover">
+            <button type="button" class="intro-big-play-btn" id="btnPlayKoketkaVideo">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3.5L16.5 10L5 16.5V3.5Z" fill="currentColor" />
+              </svg>
+              Смотреть видео операции «Кокетка»
+            </button>
+            <span class="intro-cover-note">Обязательный брифинг перед выходом на маршрут к 438 кабинету</span>
+          </div>
+        </div>
+
+        <div class="koketka-briefing-rules">
+          <div class="koketka-rule-tile">
+            <span class="rule-num">01</span>
+            <span><strong>Старт внизу → Финиш 438:</strong> человечек на карте двигается на 1 шаг вверх после каждого верного ответа.</span>
+          </div>
+          <div class="koketka-rule-tile">
+            <span class="rule-num">02</span>
+            <span><strong>Конспект и подсказки:</strong> используйте «Подсказку из конспекта» и «50/50», если вопрос сложный.</span>
+          </div>
+          <div class="koketka-rule-tile">
+            <span class="rule-num">03</span>
+            <span><strong>3 допуска на маршрут:</strong> каждый верный шаг даёт +15 см на общую ленту квеста.</span>
+          </div>
+        </div>
+
+        <div class="koketka-briefing-actions">
+          <button type="button" class="koketka-action" id="btnStartKoketkaMission">
+            Начать операцию: вести Диму к 438 кабинету
+          </button>
+          <span class="koketka-briefing-tip" id="koketkaBriefingTip">Можно посмотреть видео и сразу переходить к карте</span>
+        </div>
+      </div>
+
+      <!-- Этап Б: Интерактивная карта, кнопки управления и пошаговые вопросы -->
+      <div class="koketka-arena" id="koketkaArena" hidden>
+        <div class="koketka-topbar-ribbon">
+          <div class="koketka-topbar-left">
+            <span class="garment-tag-pill">Операция «Кокетка» · Маршрут к 438 кабинету</span>
+            <span class="koketka-subnote" id="koketkaStatusSubtitle">От ваших действий зависит, доберётся ли Дима до 438 кабинета!</span>
+          </div>
+
+          <div class="scoreboard-pills">
+            <span class="score-pill" id="koketkaStepPill">Шаг: 0 / 10</span>
+            <span class="score-pill koketka-lives-pill" id="koketkaLivesPill">Допуски: 3 / 3</span>
+            <button type="button" class="reset-btn" id="btnKoketkaRewatchVideo">Видео и правила</button>
+          </div>
+        </div>
+
+        <div class="koketka-layout">
+          <!-- Левая колонка: Визуальная карта (человечек внизу -> дверь 438 наверху) + кнопки -->
+          <aside class="koketka-map-card" aria-label="Карта маршрута Димы до 438 кабинета">
+            <div class="koketka-map-header">
+              <span class="host-badge">ПЛАН ЭТАЖА · К 438 КАБ.</span>
+              <span class="koketka-map-goal" id="koketkaMapGoalText">Осталось 10 шагов</span>
+            </div>
+
+            <div class="koketka-map-board" id="koketkaMapBoard">
+              <!-- Дверь кабинета 438 вверху карты -->
+              <div class="koketka-door" id="koketkaDoor438">
+                <div class="koketka-door-leaf" aria-hidden="true">
+                  <span class="koketka-door-plaque">438</span>
+                  <span class="koketka-door-knob"></span>
+                </div>
+                <div class="koketka-door-info">
+                  <strong>Дверь кабинета 438</strong>
+                  <span id="koketkaDoorStatus">Ожидает Диму</span>
+                </div>
+              </div>
+
+              <!-- SVG-маршрут и узлы шагов строятся из app.js -->
+              <svg class="koketka-route-svg" id="koketkaRouteSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <div class="koketka-nodes-layer" id="koketkaNodesLayer"></div>
+
+              <!-- Человечек Димы (начинает внизу карты) -->
+              <div class="koketka-dima-token" id="koketkaDimaToken" style="left: 50%; top: 91%;">
+                <div class="dima-head-pin">
+                  <img src="assets/team/m1_avatar.jpg" alt="Дима" />
+                </div>
+                <div class="dima-body-svg" aria-hidden="true">
+                  <svg width="26" height="24" viewBox="0 0 26 24" fill="none">
+                    <path d="M7 2C7 0.9 7.9 0 9 0H17C18.1 0 19 0.9 19 2V11H7V2Z" fill="#136A4E" stroke="#16202A" stroke-width="1.8"/>
+                    <path d="M9 11V22M17 11V22" stroke="#16202A" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M7 3L3 9M19 3L23 9" stroke="#16202A" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="dima-token-label" id="koketkaDimaLabel">Дима</span>
+              </div>
+
+              <div class="koketka-start-pad">СТАРТ · ВАХТА</div>
+            </div>
+
+            <!-- Кнопки управления под картой -->
+            <div class="koketka-controls-pad">
+              <button type="button" class="koketka-step-btn" id="btnKoketkaStepForward">
+                ⬆ Сделать шаг к 438 кабинету
+              </button>
+              <div class="koketka-controls-row">
+                <button type="button" class="lifeline-btn" id="btnKoketkaHint">💡 Подсказка</button>
+                <button type="button" class="lifeline-btn" id="btnKoketka5050">✂️ 50/50 (3)</button>
+                <button type="button" class="lifeline-btn" id="btnKoketkaRestartMini">↺ Сначала</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Правая колонка: Вопрос текущего шага, подсказка и результат -->
+          <div class="hangtag-stage koketka-question-stage">
+            <div class="eyelet-hole" aria-hidden="true"></div>
+
+            <div id="koketkaQuestionPanel">
+              <div class="stage-top-meta">
+                <div>
+                  <span class="garment-tag-pill" id="koketkaSectionTag">Раздел 1 · Безопасность и ТР ТС</span>
+                  <h3 class="workshop-title-live" id="koketkaZoneTitle" style="margin-top: 8px;">Шаг 1 из 10 · Пост вахты</h3>
+                </div>
+                <span class="reward-chip">+15 см на ленту за шаг</span>
+              </div>
+
+              <div class="koketka-question-box">
+                <p class="koketka-question-text" id="koketkaQuestionText"></p>
+
+                <div class="koketka-hint-banner" id="koketkaHintBox" hidden>
+                  <strong>Шпаргалка из конспекта:</strong> <span id="koketkaHintText"></span>
+                </div>
+              </div>
+
+              <div class="koketka-options-grid" id="koketkaOptionsGrid"></div>
+
+              <div class="fact-toast" id="koketkaFeedbackBox" hidden>
+                <p id="koketkaFeedbackText" style="margin: 0 0 12px;"></p>
+                <button type="button" class="koketka-action" id="btnKoketkaNextStep">Вести Диму на следующий шаг ⬆</button>
+              </div>
+            </div>
+
+            <!-- Экран победы: Дима добрался до 438 кабинета -->
+            <div class="koketka-outcome-panel is-win" id="koketkaWinPanel" hidden>
+              <span class="garment-tag-pill">Миссия выполнена · Кабинет 438 открыт!</span>
+              <h3 class="koketka-outcome-title" id="koketkaWinTitle">Дима успешно добрался до 438 кабинета!</h3>
+              <p class="koketka-outcome-desc" id="koketkaWinStats"></p>
+              <div class="koketka-outcome-actions">
+                <button type="button" class="koketka-action" id="btnKoketkaPlayAgainWin">Пройти операцию ещё раз</button>
+                <button type="button" class="secondary-action" id="btnKoketkaGoAlias">Открыть «Элиас»</button>
+                <button type="button" class="reset-btn" id="btnKoketkaGoCroc" style="padding: 12px 16px;">Открыть «Крокодил»</button>
+              </div>
+            </div>
+
+            <!-- Экран провала: закончились 3 допуска -->
+            <div class="koketka-outcome-panel is-fail" id="koketkaFailPanel" hidden>
+              <span class="garment-tag-pill" style="background: var(--thread-red); color: var(--tag-paper);">Тревога · Пропуск аннулирован</span>
+              <h3 class="koketka-outcome-title" id="koketkaFailTitle">Дима не добрался до 438 кабинета!</h3>
+              <p class="koketka-outcome-desc" id="koketkaFailStats">
+                Все 3 допуска на маршруте израсходованы. Не беда — откройте подсказки из конспекта на сложных шагах и проведите Диму до двери 438 со второй попытки!
+              </p>
+              <div class="koketka-outcome-actions">
+                <button type="button" class="koketka-action" id="btnKoketkaRetryFail">Попробовать снова с 1-го шага</button>
+                <button type="button" class="reset-btn" id="btnKoketkaReviewFailVideo" style="padding: 12px 16px;">Пересмотреть видео операции</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОБЁРТКА ИГРЫ 4: ФРАНКЕНШТЕЙН-АТЕЛЬЕ: СПАСТИ ПОКАЗ! -->
+    <section class="frank-section" id="frankGameSection" hidden aria-label="Игра Франкенштейн-Ателье: Спасти показ!">
+      <div class="frank-top-bar">
+        <div>
+          <span class="garment-tag-pill">Антикризисное швейное шоу · «Кроко-Трикотаж»</span>
+          <h2 class="frank-main-title" id="frankRoundTitle">Раунд 1: «Деловой тренч для олигарха»</h2>
+        </div>
+
+        <div class="frank-top-controls">
+          <div class="frank-round-pills" id="frankRoundPills"></div>
+          <div class="scoreboard-pills">
+            <span class="score-pill" id="frankScorePill">Счёт: 0</span>
+            <span class="score-pill koketka-lives-pill" id="frankMutantPill">Мутантов: 0</span>
+          </div>
+          <button type="button" class="reset-btn" id="btnFrankRestartGame">Сначала</button>
+        </div>
+      </div>
+
+      <!-- Одноэкранный игровой пульт из 3 колонок -->
+      <div class="frank-desk-grid" id="frankDesk">
+        <!-- Левая колонка: Брифинг, Арт-директор и Таймер -->
+        <aside class="frank-panel frank-brief-col">
+          <div class="frank-director-card" id="frankDirectorCard" data-mood="neutral">
+            <svg id="frankDirectorSvg" viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"></svg>
+            <div>
+              <span class="host-badge" style="margin-bottom: 6px; display: inline-block;">АРТ-ДИРЕКТОР ПОКАЗА</span>
+              <div class="frank-mood-badge" id="frankMoodBadge">В ожидании шедевра</div>
+            </div>
+          </div>
+
+          <div class="frank-meters-box">
+            <div class="frank-meter-row">
+              <span>До выхода на подиум:</span>
+              <strong class="timer-clock" id="frankTimerClock" style="font-size: 1.3rem;">01:00</strong>
+            </div>
+            <div class="frank-bar-track">
+              <div class="frank-bar-fill is-timer" id="frankTimerFill" style="width: 100%;"></div>
+            </div>
+
+            <div class="frank-meter-row" style="margin-top: 10px;">
+              <span>Репутация ателье:</span>
+              <strong id="frankRepValue" style="font-family: var(--font-mono);">100%</strong>
+            </div>
+            <div class="frank-bar-track">
+              <div class="frank-bar-fill is-rep" id="frankRepFill" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="frank-tz-bubble">
+            <span class="box-caption">Истеричное ТЗ заказчика:</span>
+            <p id="frankTzText" style="margin: 0;"></p>
+          </div>
+
+          <div class="frank-reaction-box is-neutral" id="frankReactionBox" aria-live="polite">
+            <span class="box-caption">Реакция арт-директора:</span>
+            <p id="frankReactionText" style="margin: 0;"></p>
+          </div>
+        </aside>
+
+        <!-- Центральная колонка: Интерактивный SVG-манекен -->
+        <div class="frank-panel frank-stage-col">
+          <div class="frank-stage-head">
+            <span class="lot-code" id="frankModeLabel">Сборка костюма на манекене</span>
+            <span class="reward-chip" id="frankFoundCounter">Верных деталей: 0 / 4</span>
+          </div>
+
+          <div class="frank-mannequin-stage" id="frankMannequinStage">
+            <svg id="frankMannequinSvg" viewBox="0 0 320 440" role="img" aria-label="Интерактивный манекен для сборки изделия"></svg>
+          </div>
+
+          <div class="frank-stage-actions">
+            <button type="button" class="primary-action" id="btnFrankSubmit">Сдать заказ на подиум</button>
+            <button type="button" class="reset-btn frank-rip-btn" id="btnFrankRipAll">Распороть всё (−5 сек)</button>
+          </div>
+
+          <div class="fact-toast" id="frankRoundBanner" hidden style="margin-top: 14px;">
+            <strong id="frankBannerTitle" style="display: block; font-size: 1rem; margin-bottom: 4px;"></strong>
+            <p id="frankBannerDesc" style="margin: 0 0 12px;"></p>
+            <button type="button" class="frank-action" id="btnFrankNextRound">Перейти к следующему раунду →</button>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Ящик с деталями (строго текстовые термины без иконок) -->
+        <aside class="frank-panel frank-drawer-col">
+          <h3 class="frank-drawer-title" id="frankDrawerTitle">Ящик с деталями</h3>
+          <p class="frank-drawer-sub">Без картинок — только термины! Неверные детали пришиваются прямо на манекен.</p>
+          <div class="frank-parts-grid" id="frankPartsGrid"></div>
+        </aside>
+      </div>
+
+      <!-- Финальный экран: Сертификат Главного Технолога КРОКО-ТРИКОТАЖ -->
+      <div class="frank-cert-card" id="frankCertPanel" hidden>
+        <div class="eyelet-hole" aria-hidden="true"></div>
+        <span class="garment-tag-pill">Все 4 раунда завершены · Показ спасён</span>
+        <h2 class="frank-cert-title">Сертификат Главного Технолога КРОКО-ТРИКОТАЖ</h2>
+        <p class="frank-cert-rank" id="frankCertRank"></p>
+
+        <div class="frank-cert-stats">
+          <div class="frank-stat-box">
+            <span>Итоговый счёт</span>
+            <strong id="frankCertScore">0 очков</strong>
+          </div>
+          <div class="frank-stat-box">
+            <span>Репутация ателье</span>
+            <strong id="frankCertRep">100%</strong>
+          </div>
+          <div class="frank-stat-box">
+            <span>Сшито мутантов</span>
+            <strong id="frankCertMutants">0 шт.</strong>
+          </div>
+        </div>
+
+        <div class="frank-secret-code-box">
+          <span>Секретное кодовое слово для основного квеста:</span>
+          <strong>ОВЕРЛОК-2026</strong>
+        </div>
+
+        <div class="koketka-outcome-actions" style="justify-content: center;">
+          <button type="button" class="frank-action" id="btnFrankPlayAgain">Сыграть заново</button>
+          <button type="button" class="secondary-action" id="btnFrankBackToGames">Вернуться к остальным играм</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОБЁРТКА ИГРЫ 5: 3D THREE.JS РАННЕР «УБЕГИ ОТ ТАТЬЯНЫ АРТУРОВНЫ» -->
+    <section class="runner3d-section" id="runner3dGameSection" hidden aria-label="3D-игра Убеги от Татьяны Артуровны">
+      <div class="runner3d-topbar">
+        <div>
+          <span class="garment-tag-pill">3D Three.js · Режим Subway от 1-го и 3-го лица · W A S D</span>
+          <h2 class="frank-main-title" style="margin-top: 8px;">Убеги от Татьяны Артуровны</h2>
+        </div>
+
+        <div class="runner3d-hud-pills">
+          <span class="score-pill" id="runnerScorePill">Очки: 0</span>
+          <span class="score-pill" id="runnerDistPill">0 м</span>
+          <span class="score-pill" title="Ножницы (+30)">✂ <strong id="runnerScissorsCount">0</strong></span>
+          <span class="score-pill" title="Иглы (+20)">🪡 <strong id="runnerNeedlesCount">0</strong></span>
+          <span class="score-pill" title="Пуговицы (+10)">🔘 <strong id="runnerButtonsCount">0</strong></span>
+          <span class="score-pill" id="runnerBestPill">Рекорд: 0</span>
+          <button type="button" class="reset-btn" id="btnRunnerCamera" style="font-weight: 700;">Камера: 1-е лицо (V)</button>
+        </div>
+      </div>
+
+      <div class="runner3d-viewport-wrap">
+        <div id="runner3dCanvasHost" class="runner3d-canvas-host"></div>
+
+        <!-- Стартовый оверлей поверх подиума с вращающимся 3D-Степой -->
+        <div class="runner3d-overlay" id="runner3dStartOverlay">
+          <div class="runner3d-overlay-card">
+            <span class="garment-tag-pill">Персонаж собран в 3D · Управление W A S D</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.35rem; margin: 10px 0 6px;">Убеги от Татьяны Артуровны!</h3>
+            <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--muted);">
+              На фоне уже крутится твоя 3D-модель! Собирай <strong>ножницы (+30)</strong>, <strong>иглы (+20)</strong> и <strong>пуговицы (+10)</strong>, прыгай через оверлок и пригибайся под натянутой нитью. Каждые 100 очков дают +5 см на ленту!
+            </p>
+
+            <div class="runner3d-cam-choice">
+              <button type="button" class="alias-pill-btn is-active" data-runner-cam="fp">От 1-го лица (руки + драйв)</button>
+              <button type="button" class="alias-pill-btn" data-runner-cam="tp">От 3-го лица (весь 3D-Степа)</button>
+            </div>
+
+            <button type="button" class="runner3d-action" id="btnRunnerStart" style="width: 100%; margin-top: 12px;">
+              Старт забега (управление W A S D)
+            </button>
+          </div>
+        </div>
+
+        <!-- Оверлей столкновения + Второй шанс ОТК -->
+        <div class="runner3d-overlay" id="runner3dCrashOverlay" hidden>
+          <div class="runner3d-overlay-card">
+            <span class="garment-tag-pill" style="background: var(--thread-red); color: var(--tag-paper);">Столкновение в цеху!</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.25rem; margin: 10px 0 6px;">Татьяна Артуровна догнала!</h3>
+            <p id="runnerCrashReason" style="margin: 0 0 8px; font-size: 0.9rem; font-weight: 600;"></p>
+            <p id="runnerCrashStats" style="margin: 0 0 12px; font-size: 0.85rem; color: var(--muted);"></p>
+
+            <div class="runner3d-revive-box" id="runnerReviveBox">
+              <span class="box-caption">Второй шанс ОТК — ответь, чтобы бежать дальше:</span>
+              <p id="runnerReviveQ" style="margin: 4px 0 8px; font-size: 0.88rem; font-weight: 700;"></p>
+              <div id="runnerReviveOptions" class="care-quiz-options"></div>
+            </div>
+
+            <button type="button" class="runner3d-action" id="btnRunnerRestart" style="width: 100%; margin-top: 12px;">
+              Бежать заново
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Панель клавиш W A S D (работает и с клавиатуры, и по клику) -->
+      <div class="runner3d-controls-bar">
+        <div class="wasd-cluster" role="group" aria-label="Управление W A S D">
+          <button type="button" class="wasd-key-btn" id="btnKeyA" title="Влево (A)">A ◀</button>
+          <button type="button" class="wasd-key-btn" id="btnKeyW" title="Прыжок (W)">W ▲ Прыжок</button>
+          <button type="button" class="wasd-key-btn" id="btnKeyS" title="Подкат (S)">S ▼ Подкат</button>
+          <button type="button" class="wasd-key-btn" id="btnKeyD" title="Вправо (D)">D ▶</button>
+        </div>
+        <span class="runner3d-key-hint">Управление: <strong>свайп по экрану</strong> или <strong>W</strong> — прыжок · <strong>S</strong> — подкат · <strong>A / D</strong> — полосы · <strong>V</strong> — переключить камеру</span>
+      </div>
+    </section>
+
+    <!-- ОБЁРТКА ИГРЫ 6: ПРОВЕРКА ТАТЬЯНЫ АРТУРОВНЫ (ВИДЕО 1 -> АУДИТ 30 СЕК -> ВИДЕО 2) -->
+    <section class="ta-audit-section" id="taAuditGameSection" hidden aria-label="Игра 6 — Проверка Татьяны Артуровны">
+      <div class="ta-audit-topbar">
+        <div>
+          <span class="garment-tag-pill">Игра 6 · Строгая 3-этапная миссия ОТК</span>
+          <h2 class="frank-main-title" style="margin-top: 8px;">Проверка Татьяны Артуровны</h2>
+        </div>
+
+        <div class="ta-stage-pills" aria-label="Этапы проверки">
+          <span class="ta-stage-pill is-active" id="taStagePill1">1. Связь</span>
+          <span class="ta-stage-pill" id="taStagePill2">2. Аудит 30 с</span>
+          <span class="ta-stage-pill" id="taStagePill3">3. Финал</span>
+        </div>
+      </div>
+
+      <!-- Этап 1: Вступительное видео (videos/ta_intro.mp4) -->
+      <div class="ta-stage-card" id="taStage1">
+        <div class="ta-video-frame-alert">
+          <div class="ta-alert-frame-bar">
+            <span>🚨 СРОЧНОЕ ВКЛЮЧЕНИЕ С 4 ЭТАЖА</span>
+            <span class="ta-live-rec">● ЭФИР ОТК</span>
+          </div>
+
+          <div class="ta-video-box">
+            <video id="taIntroVideoEl" src="videos/ta_intro.mp4" playsinline preload="metadata"></video>
+
+            <div class="ta-video-cover" id="taIntroPlayCover">
+              <button type="button" class="ta-big-connect-btn" id="btnTaStartIntro">▶ Включить экстренную связь</button>
+              <span class="intro-cover-note">После просмотра сразу откроется 30-секундный экспресс-аудит</span>
+            </div>
+
+            <div class="ta-video-fallback" id="taIntroFallback" hidden>
+              <strong>Файл videos/ta_intro.mp4 ещё не загружен в папку</strong>
+              <p>Экстренная связь готова к тесту — переходите сразу ко 2-му этапу экспресс-аудита!</p>
+              <button type="button" class="ta-audit-action" id="btnTaIntroFallbackNext">Перейти к экспресс-аудиту →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ta-stage-footer">
+          <span class="ta-stage-hint">Видео №1: инструктаж перед приходом проверяющей</span>
+          <button type="button" class="intro-skip-btn" id="btnTaSkipIntro">Пропустить видео →</button>
+        </div>
+      </div>
+
+      <!-- Этап 2: Игровое испытание (Экспресс-аудит ОТК на 30 секунд) -->
+      <div class="ta-stage-card" id="taStage2" hidden>
+        <div class="ta-audit-stage-head">
+          <span class="garment-tag-pill">Экспресс-аудит ОТК · Награда: +20 см</span>
+          <div class="ta-audit-timer" id="taAuditTimer" aria-live="off">00:30</div>
+        </div>
+
+        <div class="ta-label-mockup" aria-label="Макет ярлыка проверяемой партии">
+          <div class="ta-label-stitch">КОНТРОЛЬНЫЙ ОБРАЗЕЦ ПАРТИИ · ЯРЛЫК ИЗДЕЛИЯ</div>
+          <div class="ta-label-text">ДЕТСКОЕ БЕЛЬЁ (1-Й СЛОЙ) • СОСТАВ: 100% ПОЛИЭСТЕР • ЗНАК EAC: ЕСТЬ</div>
+        </div>
+
+        <h3 class="ta-audit-question">
+          Татьяна Артуровна на пороге 438-го кабинета! Какой вердикт выносим по ТР ТС 017/2011?
+        </h3>
+
+        <div class="ta-audit-options" id="taAuditOptions">
+          <button type="button" class="ta-audit-opt" data-ta-opt="0">
+            <span class="ta-opt-num">1</span>
+            <span>Выпустить в продажу — знак EAC подтверждает безопасность</span>
+          </button>
+          <button type="button" class="ta-audit-opt" data-ta-opt="1">
+            <span class="ta-opt-num">2</span>
+            <span>Забраковать всю партию — для белья 1-го слоя запрещена 100% синтетика</span>
+          </button>
+          <button type="button" class="ta-audit-opt" data-ta-opt="2">
+            <span class="ta-opt-num">3</span>
+            <span>Переклеить составник на 80% хлопок / 20% полиэстер</span>
+          </button>
+          <button type="button" class="ta-audit-opt" data-ta-opt="3">
+            <span class="ta-opt-num">4</span>
+            <span>Отправить партию на повторное ВТО при 95 °C</span>
+          </button>
+        </div>
+
+        <div class="ta-audit-feedback" id="taAuditFeedback" hidden role="alert">
+          Неверно! Татьяна Артуровна не примет такой отчёт — попробуйте ещё раз!
+        </div>
+      </div>
+
+      <!-- Этап 3: Финальное видео (videos/ta_outro.mp4) -->
+      <div class="ta-stage-card" id="taStage3" hidden>
+        <div class="ta-outro-win-banner" id="taOutroWinBanner">
+          ✅ ПАРТИЯ СПАСЕНА! +20 СМ НА ПОРТНОВСКУЮ ЛЕНТУ
+        </div>
+
+        <div class="ta-video-frame-alert is-outro">
+          <div class="ta-alert-frame-bar">
+            <span>📹 ФИНАЛЬНЫЙ ОТЧЁТ ОТК</span>
+            <span class="ta-live-rec">● СДАЧА ПАРТИИ</span>
+          </div>
+
+          <div class="ta-video-box">
+            <video id="taOutroVideoEl" src="videos/ta_outro.mp4" playsinline preload="metadata" controls></video>
+
+            <div class="ta-video-fallback" id="taOutroFallback" hidden>
+              <strong>Финальное видео videos/ta_outro.mp4 пока не загружено</strong>
+              <p>Когда добавите Видео №2 в папку <code>videos/ta_outro.mp4</code>, оно автоматически запустится здесь сразу после верного ответа! Сейчас весь 3-этапный цикл уже успешно завершён.</p>
+              <button type="button" class="ta-audit-action" id="btnTaFallbackNextGame">Перейти к следующей игре →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ta-stage-footer">
+          <button type="button" class="reset-btn" id="btnTaReplayStage">↺ Переиграть этап</button>
+          <button type="button" class="ta-audit-action" id="btnTaNextGame">Перейти к следующей игре →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Квест «Крокодил», «Элиас», «Операция Кокетка» и «Франкенштейн-Ателье» · «Кроко-Трикотаж»</span>
+      <button type="button" class="reset-btn" id="btnShowDiplomaAnytime">Открыть диплом товароведа</button>
+    </footer>
+  </div>
+
+  <!-- Модальное окно переименования участников -->
+  <div class="modal-backdrop" id="modalRename" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+      <h2 id="renameModalTitle" style="font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 8px;">Имена мастеров на сайте</h2>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--muted);">Впишите реальные имена или прозвища каждого из пятерых — они обновятся во всех цехах, карточках и дипломе.</p>
+      <div class="rename-list" id="renameInputsList"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="reset-btn" id="btnCloseRename">Отмена</button>
+        <button type="button" class="primary-action" id="btnSaveRename">Сохранить имена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно Диплома 150 см -->
+  <div class="modal-backdrop" id="modalDiploma" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="diplomaModalTitle">
+      <span class="garment-tag-pill">150 / 150 см · Финал квеста пройден</span>
+      <h2 id="diplomaModalTitle" style="font-family: var(--font-display); font-size: 1.32rem; margin: 12px 0 12px;">Победа! 150 см на портновской ленте</h2>
+
+      <div class="winner-photo-frame">
+        <img src="assets/team/winner_team.jpg" alt="Команда победителей" />
+      </div>
+
+      <p class="winner-quote">Брат, ты молодец, ты победитель, стреляй за всех кого нет с нами и помни яблоко зеленое!</p>
+
+      <p id="diplomaSummaryText" style="margin: 0; color: var(--muted); font-size: 0.9rem;"></p>
+      <div class="cert-avatars" id="diplomaAvatarsRow"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+        <button type="button" class="primary-action" id="btnCloseDiploma">Продолжить игру</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Расшифруй ярлык ухода» (5 символов ГОСТ) -->
+  <div class="modal-backdrop" id="modalCareLab" hidden>
+    <div class="modal-sheet care-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="careLabTitle">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span class="garment-tag-pill">Вшивной ярлык · ГОСТ / ISO 3758</span>
+        <span class="lot-code" id="careProgressBadge">Расшифровано: 0 / 5</span>
+      </div>
+      <h2 id="careLabTitle" style="font-family: var(--font-display); font-size: 1.25rem; margin: 10px 0 6px;">Расшифруй ярлык ухода</h2>
+      <p style="margin: 0 0 14px; font-size: 0.88rem; color: var(--muted);">
+        Нажимайте на символы вшивной бирки, читайте норму из конспекта и отвечайте на мини-вопрос (+5 см на ленту за каждый символ).
+      </p>
+
+      <div class="care-woven-tag">
+        <div class="care-tag-stitch">100% КРОКО-ТРИКОТАЖ · УХОД ЗА ИЗДЕЛИЕМ</div>
+        <div class="care-tag-symbols-row" id="careTagButtons"></div>
+      </div>
+
+      <div class="care-detail-card">
+        <h3 id="careDetailTitle" style="font-family: var(--font-display); font-size: 1rem; margin: 0 0 6px;"></h3>
+        <p id="careDetailDesc" style="margin: 0 0 12px; font-size: 0.88rem; line-height: 1.45;"></p>
+
+        <div class="care-mini-quiz" id="careMiniQuiz">
+          <p id="careQuizQuestion" style="font-weight: 700; margin: 0 0 8px; font-size: 0.9rem;"></p>
+          <div class="care-quiz-options" id="careQuizOptions"></div>
+          <p id="careQuizExplain" class="care-quiz-explain" hidden></p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+        <button type="button" class="primary-action" id="btnCloseCareLab">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Новогодний подарочный тост из коробки под ёлкой -->
+  <div class="gift-toast" id="giftToast" hidden role="status">
+    <div class="gift-toast-content">
+      <strong id="giftToastTitle">Сюрприз из коробки под ёлкой!</strong>
+      <p id="giftToastDesc" style="margin: 4px 0 0; font-size: 0.86rem;"></p>
+    </div>
+    <button type="button" class="reset-btn" id="btnCloseGiftToast" style="padding: 4px 10px;">Ок</button>
+  </div>
+
+  <!-- Мобильный тост-уведомление -->
+  <div class="mobile-toast" id="mobileToast" hidden role="status" aria-live="polite"></div>
+
+  <!-- Фиксированная нижняя панель навигации на телефонах -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Быстрый выбор игры">
+    <button type="button" class="mob-nav-btn is-active" data-game="croc">
+      <span class="mob-nav-ico" aria-hidden="true">🐊</span>
+      <span>Крокодил</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-game="alias">
+      <span class="mob-nav-ico" aria-hidden="true">🗣</span>
+      <span>Элиас</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-game="koketka">
+      <span class="mob-nav-ico" aria-hidden="true">🚪</span>
+      <span>Кокетка</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-game="frank">
+      <span class="mob-nav-ico" aria-hidden="true">🧵</span>
+      <span>Ателье</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-game="runner3d">
+      <span class="mob-nav-ico" aria-hidden="true">🏃</span>
+      <span>3D Бег</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-game="ta_audit">
+      <span class="mob-nav-ico" aria-hidden="true">📋</span>
+      <span>Проверка</span>
+    </button>
+  </nav>
+
+  <!-- Постоянный плавающий таймер обратного отсчёта 45:00 -->
+  <div class="quest-float-timer" id="questFloatTimer" hidden aria-live="off" title="Обратный отсчёт квеста (45 минут)">
+    <span class="float-timer-dot" aria-hidden="true"></span>
+    <span class="float-timer-label">ОТК</span>
+    <span class="float-timer-digits" id="questFloatTimerDigits">45:00</span>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="quest-data.js"></script>
+  <script src="frankenstein-game.js"></script>
+  <script src="runner3d-game.js"></script>
+  <script src="ta-audit-game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
