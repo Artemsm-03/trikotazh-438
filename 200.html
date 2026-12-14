@@ -132,6 +132,13 @@
             <span class="choice-desc">Срочное включение с 4 этажа, 30-секундный экспресс-аудит ярлыка по ТР ТС 017/2011 (+20 см) и финальный отчёт!</span>
             <span class="choice-cta-pill">Пройти проверку!</span>
           </button>
+
+          <button type="button" class="game-choice-big-btn choice-swipe" id="btnChooseSwipeAfterVideo">
+            <span class="choice-tag">ИГРА 7 · ТИНДЕР-ЭКСПЕРТИЗА</span>
+            <span class="choice-name">Свайп по ГОСТу</span>
+            <span class="choice-desc">15 живых фото трикотажа и швов за 45 секунд: свайпай влево БРАК и вправо ГОСТ / МЭТЧ!</span>
+            <span class="choice-cta-pill">Свайпать по ГОСТу!</span>
+          </button>
         </div>
 
         <div class="intro-card-footer" style="margin-top: 16px;">
@@ -347,6 +354,9 @@
         <button type="button" class="hub-switch-btn" data-game="ta_audit" id="hubBtnTaAudit">
           Проверка Татьяны Артуровны
         </button>
+        <button type="button" class="hub-switch-btn" data-game="swipe" id="hubBtnSwipe">
+          ❤️ Свайп по ГОСТу
+        </button>
       </div>
     </nav>
 
@@ -354,7 +364,7 @@
     <section class="atelier-hero">
       <div class="hero-pitch">
         <div>
-          <span class="garment-tag-pill">5 мастеров цеха · 40 заданий техкарты · 6 режимов игры</span>
+          <span class="garment-tag-pill">5 мастеров цеха · 40 заданий техкарты · 7 режимов игры</span>
           <h1 class="hero-heading">Покажи оверлок без слов и докажи, что это не брак, а дизайнерская кокетка</h1>
           <p class="hero-lead">
             Пройдите пять швейно-трикотажных цехов вместе с нашей пятёркой мастеров: объясняйте дефекты жестами в «Крокодиле», отвечайте на вопросы в «Элиас-квизе», спасайте крой в «Франкенштейн-Ателье» и убегите от проверки Татьяны Артуровны, чтобы отмотать 150 см и забрать диплом эксперта.
@@ -368,6 +378,16 @@
           <button type="button" class="frank-action" id="btnStartFrankHero">Франкенштейн-Ателье</button>
           <button type="button" class="runner3d-action" id="btnStartRunner3dHero">Убеги от Татьяны Артуровны</button>
           <button type="button" class="ta-audit-action" id="btnStartTaAuditHero">Проверка Татьяны Артуровны</button>
+          <button type="button" class="swipe-action" id="btnStartSwipeHero">
+            <span class="swipe-hero-title">
+              <svg class="swipe-hanger-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8 2.7c0 5.7-8 11-8 11Z" fill="currentColor" stroke="#16202A" stroke-width="1.6"/>
+                <path d="M12 8.2c.9 0 1.4.6 1.4 1.2 0 .8-.7 1-1.4 1.4l-4.5 2.7h9L12 10.8" stroke="#FAF9F5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Свайп по ГОСТу</span>
+            </span>
+            <span class="swipe-hero-sub">Тиндер-экспертиза: мэтч или брак?</span>
+          </button>
           <button type="button" class="reset-btn" id="btnJumpMannequin" style="padding: 12px 16px;">Примерочная: наши 5 образов</button>
         </div>
       </div>
@@ -1308,6 +1328,60 @@
       </div>
     </section>
 
+    <!-- ОБЁРТКА ИГРЫ 7: «СВАЙП ПО ГОСТУ» (ТИНДЕР-ОТК, 15 ФОТО-КАРТОЧЕК) -->
+    <section class="swipe-section" id="swipeGameSection" hidden aria-label="Игра 7 — Свайп по ГОСТу">
+      <div class="swipe-topbar">
+        <div>
+          <span class="garment-tag-pill">Игра 7 · Тиндер-экспертиза: мэтч или брак?</span>
+          <h2 class="frank-main-title" style="margin-top: 8px;">Свайп по ГОСТу (Тиндер-ОТК)</h2>
+        </div>
+
+        <div class="swipe-hud-pills">
+          <span class="lot-code" id="swipeCounter">Карточка 1 из 15</span>
+          <span class="swipe-timer-pill" id="swipeTimer" aria-live="off">00:45</span>
+          <span class="score-pill" id="swipeCorrectPill">Верно: 0</span>
+        </div>
+      </div>
+
+      <div class="swipe-meter-track" aria-label="Шкала портновского метра">
+        <div class="swipe-meter-fill" id="swipeMeterFill" style="width: 0%;"></div>
+      </div>
+
+      <div class="swipe-arena" id="swipeCardArena">
+        <article class="swipe-card" id="swipeActiveCard">
+          <div class="swipe-photo-wrap">
+            <img id="swipeCardImg" src="assets/swipe/s1.jpg" alt="Фото трикотажного изделия" draggable="false" />
+            <div class="swipe-stamp is-reject" id="swipeStampReject">❌ БРАК</div>
+            <div class="swipe-stamp is-match" id="swipeStampMatch">💚 ГОСТ / МЭТЧ</div>
+          </div>
+
+          <div class="swipe-card-body">
+            <p class="swipe-card-text" id="swipeCardText"></p>
+            <p class="swipe-card-hint" id="swipeCardHint"></p>
+          </div>
+        </article>
+
+        <div class="swipe-feedback-bar" id="swipeFeedbackBar" hidden role="status"></div>
+
+        <div class="swipe-actions-row">
+          <button type="button" class="swipe-btn-reject" id="btnSwipeReject">❌ БРАК <span>(Свайп влево)</span></button>
+          <button type="button" class="swipe-btn-match" id="btnSwipeMatch">💚 ГОСТ / МЭТЧ <span>(Свайп вправо)</span></button>
+        </div>
+      </div>
+
+      <div class="swipe-summary-card" id="swipeSummaryPanel" hidden>
+        <div class="eyelet-hole" aria-hidden="true"></div>
+        <span class="garment-tag-pill">Итоги Тиндер-ОТК · 15 карточек</span>
+        <h3 class="swipe-summary-title" id="swipeSummaryTitle"></h3>
+        <p class="swipe-summary-desc" id="swipeSummaryDesc"></p>
+        <div class="koketka-outcome-actions" style="justify-content: center;">
+          <button type="button" class="swipe-action" id="btnSwipeRestart">Сыграть заново</button>
+          <button type="button" class="secondary-action" id="btnSwipeRewatchIntro">Посмотреть интро</button>
+          <button type="button" class="reset-btn" id="btnSwipeBackGames">Вернуться к остальным играм</button>
+        </div>
+      </div>
+    </section>
+
     <footer class="site-footer">
       <span>Квест «Крокодил», «Элиас», «Операция Кокетка» и «Франкенштейн-Ателье» · «Кроко-Трикотаж»</span>
       <button type="button" class="reset-btn" id="btnShowDiplomaAnytime">Открыть диплом товароведа</button>
@@ -1419,6 +1493,10 @@
       <span class="mob-nav-ico" aria-hidden="true">📋</span>
       <span>Проверка</span>
     </button>
+    <button type="button" class="mob-nav-btn" data-game="swipe">
+      <span class="mob-nav-ico" aria-hidden="true">❤️</span>
+      <span>Свайп</span>
+    </button>
   </nav>
 
   <!-- Постоянный плавающий таймер обратного отсчёта 45:00 -->
@@ -1500,11 +1578,26 @@
     </div>
   </div>
 
+  <!-- Полноэкранное видео-интро для «Свайп по ГОСТу» (z-index: 9999) -->
+  <div class="swipe-intro-overlay" id="swipeIntroOverlay" hidden role="dialog" aria-modal="true" aria-label="Видео-интро Свайп по ГОСТу">
+    <div class="swipe-intro-topbar">
+      <span class="swipe-intro-badge">❤️ СВАЙП ПО ГОСТУ · ТИНДЕР-ЭКСПЕРТИЗА ОТК</span>
+      <button type="button" class="intro-skip-btn" id="btnSwipeSkipIntro">Пропустить видео →</button>
+    </div>
+    <div class="swipe-intro-stage">
+      <video id="swipeIntroVideoEl" src="assets/koketka-intro.mp4" playsinline preload="metadata"></video>
+      <div class="swipe-intro-cover" id="swipeIntroPlayCover" hidden>
+        <button type="button" class="swipe-action" id="btnSwipeForcePlay">▶ Включить звук / Смотреть интро</button>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/three.min.js"></script>
   <script src="quest-data.js"></script>
   <script src="frankenstein-game.js"></script>
   <script src="runner3d-game.js"></script>
   <script src="ta-audit-game.js"></script>
+  <script src="swipe-game.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

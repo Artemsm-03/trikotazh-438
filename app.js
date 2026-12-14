@@ -74,7 +74,8 @@
     koketkaOptionsStepKey: -1,
     koketkaSolvedGlobal: {},
     taAuditSolved: false,
-    zavodtsovSolved: false
+    zavodtsovSolved: false,
+    swipeSolved: false
   };
 
   function loadState() {
@@ -107,6 +108,7 @@
       if (typeof saved.diplomaShownOnce === "boolean") state.diplomaShownOnce = saved.diplomaShownOnce;
       if (typeof saved.taAuditSolved === "boolean") state.taAuditSolved = saved.taAuditSolved;
       if (typeof saved.zavodtsovSolved === "boolean") state.zavodtsovSolved = saved.zavodtsovSolved;
+      if (typeof saved.swipeSolved === "boolean") state.swipeSolved = saved.swipeSolved;
       if (saved.namesVersion !== 3) saveState();
     } catch (_) {}
   }
@@ -133,7 +135,8 @@
           giftsOpened: state.giftsOpened,
           diplomaShownOnce: state.diplomaShownOnce,
           taAuditSolved: state.taAuditSolved,
-          zavodtsovSolved: state.zavodtsovSolved
+          zavodtsovSolved: state.zavodtsovSolved,
+          swipeSolved: state.swipeSolved
         })
       );
     } catch (_) {}
@@ -292,7 +295,7 @@
     }, 2600);
   }
 
-  // Switch between Game 1 ("croc"), Game 2 ("alias"), Game 3 ("koketka"), Game 4 ("frank"), Game 5 ("runner3d"), Game 6 ("ta_audit")
+  // Switch between Game 1 ("croc"), Game 2 ("alias"), Game 3 ("koketka"), Game 4 ("frank"), Game 5 ("runner3d"), Game 6 ("ta_audit"), Game 7 ("swipe")
   function switchMainGame(gameName, shouldScroll) {
     if (gameName === "alias") {
       state.activeGame = "alias";
@@ -304,6 +307,8 @@
       state.activeGame = "runner3d";
     } else if (gameName === "ta_audit") {
       state.activeGame = "ta_audit";
+    } else if (gameName === "swipe") {
+      state.activeGame = "swipe";
     } else {
       state.activeGame = "croc";
     }
@@ -318,6 +323,7 @@
     const frankSec = document.getElementById("frankGameSection");
     const runnerSec = document.getElementById("runner3dGameSection");
     const taAuditSec = document.getElementById("taAuditGameSection");
+    const swipeSec = document.getElementById("swipeGameSection");
 
     if (state.activeGame !== "koketka") {
       const kVid = document.getElementById("koketkaVideoEl");
@@ -337,6 +343,9 @@
     if (state.activeGame !== "ta_audit" && window.TaAuditGame) {
       window.TaAuditGame.onLeave();
     }
+    if (state.activeGame !== "swipe" && window.SwipeGostGame) {
+      window.SwipeGostGame.onLeave();
+    }
 
     if (state.activeGame === "alias") {
       stopTimer(false);
@@ -345,6 +354,7 @@
       if (frankSec) frankSec.hidden = true;
       if (runnerSec) runnerSec.hidden = true;
       if (taAuditSec) taAuditSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = true;
       aliasSec.hidden = false;
       if (state.aliasDeck.length === 0) {
         startNewAliasRound();
@@ -371,6 +381,7 @@
       if (frankSec) frankSec.hidden = true;
       if (runnerSec) runnerSec.hidden = true;
       if (taAuditSec) taAuditSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = true;
       koketkaSec.hidden = false;
       renderKoketkaUI();
       if (shouldScroll) {
@@ -385,6 +396,7 @@
       koketkaSec.hidden = true;
       if (runnerSec) runnerSec.hidden = true;
       if (taAuditSec) taAuditSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = true;
       if (frankSec) frankSec.hidden = false;
       if (window.FrankensteinGame) window.FrankensteinGame.onEnter();
       if (shouldScroll && frankSec) {
@@ -399,6 +411,7 @@
       koketkaSec.hidden = true;
       if (frankSec) frankSec.hidden = true;
       if (taAuditSec) taAuditSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = true;
       if (runnerSec) runnerSec.hidden = false;
       if (window.Runner3DGame) window.Runner3DGame.onEnter();
       if (shouldScroll && runnerSec) {
@@ -413,10 +426,26 @@
       koketkaSec.hidden = true;
       if (frankSec) frankSec.hidden = true;
       if (runnerSec) runnerSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = true;
       if (taAuditSec) taAuditSec.hidden = false;
       if (window.TaAuditGame) window.TaAuditGame.onEnter();
       if (shouldScroll && taAuditSec) {
         taAuditSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else if (state.activeGame === "swipe") {
+      stopTimer(false);
+      stopAliasSpeech();
+      stopAliasBlitzTimer(false);
+      crocWrap.hidden = true;
+      aliasSec.hidden = true;
+      koketkaSec.hidden = true;
+      if (frankSec) frankSec.hidden = true;
+      if (runnerSec) runnerSec.hidden = true;
+      if (taAuditSec) taAuditSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = false;
+      if (window.SwipeGostGame) window.SwipeGostGame.onEnter();
+      if (shouldScroll && swipeSec) {
+        swipeSec.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     } else {
       stopAliasSpeech();
@@ -426,6 +455,7 @@
       if (frankSec) frankSec.hidden = true;
       if (runnerSec) runnerSec.hidden = true;
       if (taAuditSec) taAuditSec.hidden = true;
+      if (swipeSec) swipeSec.hidden = true;
       crocWrap.hidden = false;
       renderCrocStage();
       if (shouldScroll) {
@@ -2441,6 +2471,14 @@
       });
     }
 
+    const swipeHeroBtn = document.getElementById("btnStartSwipeHero");
+    if (swipeHeroBtn) {
+      swipeHeroBtn.addEventListener("click", () => {
+        switchMainGame("swipe", true);
+        playTone("snip");
+      });
+    }
+
     document.getElementById("btnJumpMannequin").addEventListener("click", () => {
       switchMainGame("croc", true);
       switchMode("mannequin");
@@ -2983,6 +3021,7 @@
       state.diplomaShownOnce = false;
       state.taAuditSolved = false;
       state.zavodtsovSolved = false;
+      state.swipeSolved = false;
       state.wordRevealed = false;
       saveState();
       renderMeasuringTape();
@@ -2993,6 +3032,7 @@
       if (state.activeGame === "koketka") resetKoketkaMission(state.koketkaBriefingDone);
       if (state.activeGame === "frank" && window.FrankensteinGame) window.FrankensteinGame.resetAll();
       if (window.TaAuditGame) window.TaAuditGame.resetAll();
+      if (window.SwipeGostGame) window.SwipeGostGame.resetAll();
       if (typeof resetEmergencyQuestTimer === "function") resetEmergencyQuestTimer();
       playTone("snip");
     });
@@ -3238,6 +3278,13 @@
       });
     }
 
+    const swipeIntroBtn = document.getElementById("btnChooseSwipeAfterVideo");
+    if (swipeIntroBtn) {
+      swipeIntroBtn.addEventListener("click", () => {
+        launchChosenGameFromIntro("swipe");
+      });
+    }
+
     document.getElementById("btnRewatchFromChooser").addEventListener("click", () => {
       openIntroReplay();
     });
@@ -3261,7 +3308,7 @@
       } catch (_) {}
     }
 
-    ["taIntroVideoEl", "taOutroVideoEl"].forEach((vidId) => {
+    ["taIntroVideoEl", "taOutroVideoEl", "swipeIntroVideoEl"].forEach((vidId) => {
       const v = document.getElementById(vidId);
       if (v) {
         try {
@@ -3313,6 +3360,9 @@
       if (window.Runner3DGame && typeof window.Runner3DGame.pauseForModal === "function") {
         window.Runner3DGame.pauseForModal();
       }
+      if (window.SwipeGostGame && typeof window.SwipeGostGame.pauseForModal === "function") {
+        window.SwipeGostGame.pauseForModal();
+      }
 
       if (otkZavQuestionStep) otkZavQuestionStep.hidden = false;
       if (otkZavSuccessStep) otkZavSuccessStep.hidden = true;
@@ -3334,6 +3384,9 @@
       pausedAliasForZav = false;
       if (window.Runner3DGame && typeof window.Runner3DGame.resumeFromModal === "function") {
         window.Runner3DGame.resumeFromModal();
+      }
+      if (window.SwipeGostGame && typeof window.SwipeGostGame.resumeFromModal === "function") {
+        window.SwipeGostGame.resumeFromModal();
       }
     }
 
@@ -3488,6 +3541,11 @@
     isTaAuditAwarded: () => !!state.taAuditSolved,
     markTaAuditAwarded: () => {
       state.taAuditSolved = true;
+      saveState();
+    },
+    isSwipeAwarded: () => !!state.swipeSolved,
+    markSwipeAwarded: () => {
+      state.swipeSolved = true;
       saveState();
     }
   };
