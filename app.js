@@ -279,7 +279,12 @@
     if (prev < 150 && state.cm >= 150 && !state.diplomaShownOnce) {
       state.diplomaShownOnce = true;
       saveState();
-      setTimeout(() => openDiplomaModal(), 450);
+      if (state.activeGame === "runner3d") {
+        showMobileToast("🏆 150 см набрано! Диплом товароведа ждёт в шапке после забега");
+        triggerTimurReaction("150 см! Беги дальше, диплом ждёт в шапке!", 3500);
+      } else {
+        setTimeout(() => openDiplomaModal(), 450);
+      }
     }
   }
 
